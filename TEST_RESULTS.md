@@ -1,51 +1,29 @@
 # RETRACE — Automated Test & Verification Results
 
-> Recorded from actual local test runs after final code edits. No results are fabricated.
+> Recorded from actual local and live-deployment runs after final code edits. No results are fabricated.
 
-## 1. TypeScript & Linting
-- `npm run typecheck` (`tsc --noEmit`): **PASS** (0 errors).
-- `npm run lint` (`eslint .`): **PASS** (0 errors; 2 React Compiler `watch()` memoization notices in form pages `src/app/report-found/page.tsx` and `src/app/report-lost/page.tsx`).
+## 1. Quality Gate (`npm run quality:check`)
+- `TypeScript (tsc --noEmit)`: **PASS** (0 errors)
+- `ESLint (eslint .)`: **PASS** (0 errors; 2 `react-hooks/incompatible-library` notices on `watch()` in form pages)
+- `Unit & Matching Benchmark Tests`: **PASS** (`matching-benchmark.test.ts` 5/5, `leaflet-map.test.tsx` 5/5, `smart-location-picker.test.tsx` 5/5)
+- `Integration & Security Workflow Tests`: **PASS** (`backend-security-workflow.test.ts` 4/4, `lost-found-core-workflow.test.ts` 1/1, `supabase-auth-db.test.tsx` 9/9)
+- `Accessibility Tests (axe-core)`: **PASS** (`frontend-accessibility.test.tsx` 2/2, 0 violations)
+- `Production Build (next build)`: **PASS** (58 routes + `ƒ Proxy (Middleware)`)
+- `Python Video Worker (pytest)`: **PASS** (`services/video-worker/tests/test_worker.py` 4/4)
+- `Dependency Security Audit (npm audit --audit-level=high)`: **2 high-severity advisories reported** (`sharp <0.35.6`, `zod <4.6.6` — both require breaking major updates)
+- `Supabase pgTAP RLS Suite`: **NOT CONFIGURED** (`supabase` CLI / Docker not installed locally; SQL suite ready at `supabase/tests/rls_security.test.sql`)
 
-## 2. Production Build
-- `npm run build` (`next build`): **PASS** — compiled all 56 static/dynamic routes with `output: "standalone"` and Next.js 16 `ƒ Proxy (Middleware)` (`src/proxy.ts`).
+## 2. Playwright End-to-End Browser Tests (`npm run test:e2e`) — 2/2 PASS
+- Headless Chromium against production build: **2/2 PASS**
+  - Verified live Supabase Auth mode error handling, Create Account validation, Forgot Password UI, and desktop/mobile (`390x844`) responsive rendering.
 
-## 3. Vitest Suite (`npm test`) — 6/6 files, 26/26 tests PASS
-- `tests/supabase-auth-db.test.tsx`: **9/9 PASS**
-  - Verifies complete removal of Firebase dependencies/files and presence of `@supabase/supabase-js` and `@supabase/ssr`.
-  - Verifies PostgreSQL schema, RLS helpers (`SET search_path = ''`), anti-role-escalation trigger, private Storage buckets (`item-images`, `camera-footage`, `sighting-evidence`), and 10-plan pgTAP test suite.
-  - Verifies `src/lib/supabase/middleware.ts` `getClaims()` protection (307 redirect when unauthenticated, 200 pass-through when authenticated).
-  - Verifies client-side JPEG/MP4 magic-byte signature & size validation before private Supabase Storage upload + 1-hour signed URL generation.
-  - Verifies user-scoped Realtime channel subscriptions and `removeChannel` teardown.
-  - Verifies deterministic UUID mapping from human-readable RETRACE codes and explicit `SupabasePersistenceError` failure (no silent local JSON fallback when unconfigured in production).
-  - Verifies `SupabaseConnectivityDiagnostic` UI rendering.
-- `tests/lost-found-core-workflow.test.ts`: **1/1 PASS**
-  - Two-account workflow with real PNG image uploads (`item-images/user-student-1/...`), deterministic multimodal scoring, and contradictory-patch ranking rejection.
-- `tests/backend-security-workflow.test.ts`: **4/4 PASS**
-  - Unauthenticated rejection (`401`), cross-user isolation (`403`), role-escalation block (`403`), magic-byte executable spoofing rejection, and complete 12-step recovery workflow.
-- `tests/matching-benchmark.test.ts`: **5/5 PASS**
-  - Matching signal weights, contradiction penalties, benchmark precision/recall, and sighting trail consistency checks.
-- `tests/leaflet-map.test.tsx`: **5/5 PASS**
-  - OpenStreetMap tiles & attribution, all 6 custom SVG marker categories, spatial clustering, layer toggles, location picker, and accessible list view.
-- `tests/frontend-accessibility.test.tsx`: **2/2 PASS**
-  - Landing page WCAG 2.2 AA `axe-core` audit (0 violations) and non-colour status badges.
-
-## 4. Python FastAPI Video Worker (`pytest -v`)
-- `services/video-worker/tests/test_worker.py`: **4/4 PASS**
-  - `GET /health` service check.
-  - `401` enforcement when `X-Service-Token` is missing.
-  - Real OpenCV frame extraction & colour-contour candidate detection on a generated synthetic MP4.
-  - `404` returned for missing MP4 path (verifying no fabricated detections).
-
-## 5. Playwright End-to-End Browser Tests (`npm run test:e2e`) — 2/2 PASS
-- `tests/e2e/retrace.spec.ts` (Headless Chromium against production build on port `3100`): **2/2 PASS**
-  - Test 1 (`Supabase Authentication Active` mode against configured project): Verified `/sign-in` renders Supabase Email/Password Sign In, invalid login credential error handling against Supabase Auth, Create Account password mismatch validation, and Forgot Password tab.
-  - Test 2: Verified public pages on desktop and `390x844` mobile viewport.
-
-## 6. Live Supabase Project Verification (`fecyovobdrsrepscbsop.supabase.co`)
-- Verified via `@supabase/supabase-js` admin query against `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY`:
-  - `public.institutions`: **PASS** (`nova-campus` seeded).
-  - `public.profiles` + `auth.users` trigger: **PASS** (`mdirfanpasha7866@gmail.com` present with `role: "user"`).
-  - Storage buckets (`storage.listBuckets()`): **PASS** (`item-images`, `camera-footage`, `sighting-evidence`, `avatars` provisioned).
-- Interactive mapping via Leaflet + OpenStreetMap works without any API key.
-- Local `.retrace-local/store.json` records were backed up to `migration-backup/retrace-local-store.backup.json` (not imported automatically).
-- `supabase` CLI is not installed globally on `PATH` on this machine, so `supabase/tests/rls_security.test.sql` (`pgTAP`) was verified syntactically and awaits `supabase test db` in a Docker/CLI environment.
+## 3. Live Deployment & Supabase Verification
+- **Production URL:** `https://retrace-psi.vercel.app` (Vercel team `mdirfanpasha7866-3688s-projects`)
+  - `GET /api/v1/health`: **200 OK** (`supabaseConfigured: true`, `supabaseAdminConfigured: true`, `geminiConfigured: true`, `persistenceMode: "supabase_admin"`, `localTestFallbackEnabled: false`)
+  - `GET /` and `GET /sign-in`: **200 OK**
+- **Live Supabase (`fecyovobdrsrepscbsop.supabase.co`):**
+  - `public.institutions`: `nova-campus` seeded
+  - `public.campus_locations`: 5 landmarks seeded (`Main Library Entrance`, `Academic Hall Room 204`, `Campus Cafeteria`, `East Transit Gate`, `Student Union Plaza`)
+  - `public.lost_reports` & `public.found_reports`: GPS metadata columns (`location_label`, `accuracy_meters`, `location_source`, `is_approximate`, `confirmed_by_user`) verified
+  - `public.profiles` + `auth.users`: `mdirfanpasha7866@gmail.com` verified (`role: "user"`)
+  - Private Storage buckets: `item-images`, `camera-footage`, `sighting-evidence`, `avatars` verified

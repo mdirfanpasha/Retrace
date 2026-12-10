@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const STEPS = [
   {
     title: "1. Unified Lost & Found Intake",
-    body: "Owners file a lost report with last-known coordinates, timestamp, photo, and private ownership clues. Finders file a separate found report without ever learning the owner's identity.",
+    body: "Owners file a lost report with GPS or map-selected last-known location, timestamp, photo, and private ownership clues. Finders file a separate found report without ever learning the owner's identity.",
   },
   {
     title: "2. Visual Fingerprint Extraction",

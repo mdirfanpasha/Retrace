@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
-import { runMatchingForLostReport } from "@/lib/agents/orchestrator";
+import { runMatchingForLostReport, recordAuditEvent } from "@/lib/agents/orchestrator";
 import { retraceRepo } from "@/lib/server/repository";
 import { updateFingerprintSchema } from "@/lib/validation/schemas";
 
@@ -96,4 +96,60 @@ export async function PATCH(
   const matches = await runMatchingForLostReport(updatedReport);
 
   return NextResponse.json({ report: updatedReport, matches });
+}
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
+  const { id } = await context.params;
+  const report = await retraceRepo.getLostReport(id);
+  if (!report) {
+    return NextResponse.json({ error: "Lost report not found." }, { status: 404 });
+  }
+
+  const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
+  if (report.ownerId !== auth.actor.uid && !isStaff) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+
+  if (report.status === "RECOVERED" || report.status === "CLOSED") {
+    return NextResponse.json(
+      { error: "Recovered or already closed reports cannot be withdrawn." },
+      { status: 409 }
+    );
+  }
+
+  const now = new Date().toISOString();
+  const closedReport = {
+    ...report,
+    status: "CLOSED" as const,
+    updatedAt: now,
+  };
+  await retraceRepo.saveLostReport(closedReport);
+
+  const caseRecord = await retraceRepo.getCase(report.caseId);
+  if (caseRecord) {
+    await retraceRepo.saveCase({
+      ...caseRecord,
+      status: "CLOSED",
+      updatedAt: now,
+    });
+  }
+
+  if (retraceRepo.hasAdminPrivileges()) {
+    await recordAuditEvent({
+      actorId: auth.actor.uid,
+      actorRole: auth.actor.role,
+      action: "WITHDRAW_LOST_REPORT",
+      entityType: "lostReport",
+      entityId: report.reportId,
+      result: "SUCCESS",
+    });
+  }
+
+  return NextResponse.json({ report: closedReport, withdrawn: true });
 }

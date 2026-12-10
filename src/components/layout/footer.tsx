@@ -73,8 +73,19 @@ export function Footer() {
           <div>
             <h3 className="mb-3 font-semibold text-[#213D37]">Documentation &amp; Contact</h3>
             <ul className="space-y-2 text-xs">
-              <li>Nova Campus Recovery Desk</li>
-              <li>support@retrace-campus.local</li>
+              <li>Institutional Recovery Desk (Nova Campus Demo)</li>
+              <li>
+                {process.env.NEXT_PUBLIC_CONTACT_EMAIL ? (
+                  <a
+                    href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL}`}
+                    className="hover:text-[#087578] underline"
+                  >
+                    {process.env.NEXT_PUBLIC_CONTACT_EMAIL}
+                  </a>
+                ) : (
+                  <span>Configured per institution in Settings</span>
+                )}
+              </li>
               <li className="text-[#657C76]">
                 Built with Gemini API, Supabase, Cloud Run &amp; OpenStreetMap (Leaflet)
               </li>

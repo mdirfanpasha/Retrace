@@ -3,12 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { HandHeart, PlusCircle, RefreshCw } from "lucide-react";
+import { HandHeart, PlusCircle, RefreshCw, Search } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { ItemCard } from "@/components/ui/item-card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { subscribeToUserFoundReports } from "@/lib/supabase/realtime";
@@ -16,6 +17,8 @@ import type { FoundReport } from "@/types/domain";
 
 export default function MyFoundReportsPage() {
   const { user, authMode, getAuthHeaders } = useAuth();
+  const [searchText, setSearchText] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<string>("ALL");
 
   const { data, isLoading, error, refetch } = useQuery<{ reports: FoundReport[] }>({
     queryKey: ["my-found-reports", user?.uid],
@@ -38,7 +41,20 @@ export default function MyFoundReportsPage() {
     });
   }, [authMode, user?.uid, refetch]);
 
-  const reports = data?.reports ?? [];
+  const reports = React.useMemo(() => {
+    const raw = data?.reports ?? [];
+    const q = searchText.trim().toLowerCase();
+    return raw.filter((r) => {
+      if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        r.publicAttributes.itemName.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q) ||
+        r.foundLocation.label.toLowerCase().includes(q) ||
+        r.reportId.toLowerCase().includes(q)
+      );
+    });
+  }, [data?.reports, searchText, statusFilter]);
   const combinedError =
     error instanceof Error ? error.message : error ? "Unable to load reports." : null;
 
@@ -70,6 +86,40 @@ export default function MyFoundReportsPage() {
               Report Found Item
             </Button>
           </Link>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#657C76]"
+              aria-hidden="true"
+            />
+            <Input
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search found reports by item, category, or location…"
+              aria-label="Search found reports"
+              className="pl-9"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter found reports by status">
+            {[
+              { id: "ALL", label: "All" },
+              { id: "PENDING", label: "Active" },
+              { id: "POTENTIAL_MATCH", label: "Matched" },
+              { id: "RECOVERED", label: "Recovered" },
+            ].map((f) => (
+              <Button
+                key={f.id}
+                type="button"
+                size="sm"
+                variant={statusFilter === f.id ? "default" : "secondary"}
+                onClick={() => setStatusFilter(f.id)}
+              >
+                {f.label}
+              </Button>
+            ))}
+          </div>
         </div>
 
         {combinedError && (
