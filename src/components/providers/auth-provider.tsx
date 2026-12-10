@@ -32,6 +32,27 @@ const AuthContext = React.createContext<AuthContextValue | undefined>(undefined)
 
 const LOCAL_TOKEN_STORAGE_KEY = "retrace_local_eval_token";
 
+export function resolveAuthRedirectUrl(pathWithQuery: string): string | undefined {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+  if (typeof window !== "undefined") {
+    const currentOrigin = window.location.origin;
+    if (
+      currentOrigin &&
+      !currentOrigin.includes("localhost") &&
+      !currentOrigin.includes("127.0.0.1")
+    ) {
+      return `${currentOrigin}${pathWithQuery}`;
+    }
+    if (configured) {
+      return `${configured}${pathWithQuery}`;
+    }
+    if (currentOrigin) {
+      return `${currentOrigin}${pathWithQuery}`;
+    }
+  }
+  return configured ? `${configured}${pathWithQuery}` : undefined;
+}
+
 export function formatSupabaseAuthError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err ?? "");
   const lower = msg.toLowerCase();
@@ -187,12 +208,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error("Supabase Auth client is not configured.");
       }
 
-      const origin = typeof window !== "undefined" ? window.location.origin : "";
       const { data, error: signUpErr } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: origin ? `${origin}/auth/callback?next=/dashboard` : undefined,
+          emailRedirectTo: resolveAuthRedirectUrl("/auth/callback?next=/dashboard"),
           data: {
             full_name: displayName.trim(),
             institution_slug: institutionSlug,
@@ -253,9 +273,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error("Supabase Auth client is not configured.");
     }
 
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
     const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: origin ? `${origin}/auth/callback?next=/auth/reset-password` : undefined,
+      redirectTo: resolveAuthRedirectUrl("/auth/callback?next=/auth/reset-password"),
     });
 
     if (resetErr) {
@@ -275,11 +294,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       throw new Error(msg);
     }
 
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
     const { error: oauthErr } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: origin ? `${origin}/auth/callback?next=/dashboard` : undefined,
+        redirectTo: resolveAuthRedirectUrl("/auth/callback?next=/dashboard"),
       },
     });
     if (oauthErr) {

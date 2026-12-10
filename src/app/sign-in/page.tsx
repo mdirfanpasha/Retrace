@@ -59,6 +59,7 @@ function SignInContent() {
   const rawNext = searchParams.get("next") || "/dashboard";
   const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
   const urlError = searchParams.get("error");
+  const isEmailVerified = searchParams.get("verified") === "1";
   const {
     user,
     authMode,
@@ -79,7 +80,11 @@ function SignInContent() {
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [localError, setLocalError] = React.useState<string | null>(urlError);
-  const [notice, setNotice] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(
+    isEmailVerified
+      ? "Your email address has been verified. Please sign in below to continue."
+      : null
+  );
 
   React.useEffect(() => {
     if (user && typeof window !== "undefined") {

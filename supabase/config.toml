@@ -22,8 +22,12 @@ file_size_limit = "100MiB"
 
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
+site_url = "https://retrace-psi.vercel.app"
 additional_redirect_urls = [
+  "https://retrace-psi.vercel.app/**",
+  "https://retrace-psi.vercel.app/auth/callback",
+  "https://retrace-psi.vercel.app/auth/reset-password",
+  "http://localhost:3000/**",
   "http://localhost:3000/auth/callback",
   "http://localhost:3000/auth/reset-password",
   "http://127.0.0.1:3000/auth/callback",

@@ -57,17 +57,25 @@ vi.mock("@supabase/ssr", () => ({
   })),
 }));
 
-import { uploadReportPhotoToSupabaseStorage, validateClientImageFile, validateClientMp4File } from "@/lib/supabase/storage-client";
+import {
+  uploadReportPhotoToSupabaseStorage,
+  validateClientImageFile,
+  validateClientMp4File,
+} from "@/lib/supabase/storage-client";
 import { subscribeToUserNotifications, subscribeToCaseDetails } from "@/lib/supabase/realtime";
 import { updateSession } from "@/lib/supabase/middleware";
 import { deterministicUuid } from "@/lib/supabase/mappers";
 import { resetBrowserClientForTests } from "@/lib/supabase/client";
 import { retraceRepo, SupabasePersistenceError } from "@/lib/server/repository";
 import { SupabaseConnectivityDiagnostic } from "@/components/supabase/connectivity-diagnostic";
-import { AuthProvider } from "@/components/providers/auth-provider";
+import { AuthProvider, resolveAuthRedirectUrl } from "@/components/providers/auth-provider";
 
-const VALID_JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
-const VALID_MP4_BYTES = new Uint8Array([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+const VALID_JPEG_BYTES = new Uint8Array([
+  0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+]);
+const VALID_MP4_BYTES = new Uint8Array([
+  0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d,
+]);
 
 describe("Supabase Architecture, Auth, RLS, Storage & Realtime Verification", () => {
   const originalEnv = { ...process.env };
@@ -90,7 +98,9 @@ describe("Supabase Architecture, Auth, RLS, Storage & Realtime Verification", ()
   });
 
   it("removes Firebase dependencies and files completely", () => {
-    const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")) as {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")
+    ) as {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
     };
@@ -188,9 +198,13 @@ describe("Supabase Architecture, Auth, RLS, Storage & Realtime Verification", ()
   });
 
   it("validates magic bytes and size before uploading to private Supabase Storage", async () => {
-    const fakePdfAsJpeg = new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0, 0, 0, 0, 0, 0, 0, 0])], "bad.jpg", {
-      type: "image/jpeg",
-    });
+    const fakePdfAsJpeg = new File(
+      [new Uint8Array([0x25, 0x50, 0x44, 0x46, 0, 0, 0, 0, 0, 0, 0, 0])],
+      "bad.jpg",
+      {
+        type: "image/jpeg",
+      }
+    );
     await expect(validateClientImageFile(fakePdfAsJpeg)).rejects.toThrow(/JPEG signature/i);
 
     const invalidMp4 = new File([new Uint8Array(12)], "bad.mp4", { type: "video/mp4" });
@@ -257,6 +271,21 @@ describe("Supabase Architecture, Auth, RLS, Storage & Realtime Verification", ()
         <SupabaseConnectivityDiagnostic />
       </AuthProvider>
     );
-    expect(screen.getByText(/Supabase Auth, PostgreSQL RLS & Storage Diagnostic/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Supabase Auth, PostgreSQL RLS & Storage Diagnostic/i)
+    ).toBeInTheDocument();
+  });
+
+  it("prefers NEXT_PUBLIC_APP_URL over localhost when building email confirmation redirects", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://retrace-psi.vercel.app/");
+    expect(resolveAuthRedirectUrl("/auth/callback?next=/dashboard")).toBe(
+      "https://retrace-psi.vercel.app/auth/callback?next=/dashboard"
+    );
+
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "");
+    expect(resolveAuthRedirectUrl("/auth/callback?next=/dashboard")).toBe(
+      `${window.location.origin}/auth/callback?next=/dashboard`
+    );
+    vi.unstubAllEnvs();
   });
 });
