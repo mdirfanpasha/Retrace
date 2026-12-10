@@ -150,3 +150,25 @@ export function subscribeToCaseDetails(caseUuid: string, onEvent: () => void): (
     void supabase.removeChannel(channel);
   };
 }
+
+export function subscribeToAgentRuns(onEvent: () => void): () => void {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return () => undefined;
+
+  const channel = supabase
+    .channel("retrace:agent_runs:staff")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "agent_runs",
+      },
+      () => onEvent()
+    )
+    .subscribe();
+
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}

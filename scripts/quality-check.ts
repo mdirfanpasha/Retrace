@@ -63,6 +63,7 @@ function main() {
       "tests/supabase-auth-db.test.tsx",
       "tests/demo-sandbox-security.test.tsx",
       "tests/security-regression.test.ts",
+      "tests/agents-comprehensive.test.ts",
     ])
   );
   results.push(

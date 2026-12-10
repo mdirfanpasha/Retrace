@@ -700,23 +700,67 @@ export default function InvestigationDetailPage() {
             </CardHeader>
             {showAuditTrace && (
               <CardContent className="space-y-2 pt-0">
-                {data.agentRuns.map((run) => (
-                  <div
-                    key={run.runId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white bg-[#EAF7F4]/75 p-3 text-xs"
-                  >
-                    <div>
-                      <span className="font-mono font-semibold text-[#087578]">{run.agentId}</span>{" "}
-                      · <span className="font-medium text-[#213D37]">{run.operation}</span>
+                {data.agentRuns.map((run) => {
+                  const lifecycleStatus =
+                    typeof run.structuredOutput?.lifecycleStatus === "string"
+                      ? run.structuredOutput.lifecycleStatus
+                      : run.executionStatus === "SUCCESS"
+                        ? "COMPLETED"
+                        : run.executionStatus;
+                  const durationMs =
+                    typeof run.structuredOutput?.durationMs === "number"
+                      ? `${run.structuredOutput.durationMs}ms`
+                      : null;
+                  const outputSummary =
+                    typeof run.structuredOutput?.outputSummary === "string"
+                      ? run.structuredOutput.outputSummary
+                      : null;
+                  const nextAction =
+                    typeof run.structuredOutput?.nextWorkflowAction === "string"
+                      ? run.structuredOutput.nextWorkflowAction
+                      : null;
+
+                  return (
+                    <div
+                      key={run.runId}
+                      className="space-y-1.5 rounded-2xl border border-white bg-[#EAF7F4]/75 p-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="font-mono font-semibold text-[#087578]">
+                            {run.agentId}
+                          </span>{" "}
+                          · <span className="font-medium text-[#213D37]">{run.operation}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {durationMs && (
+                            <span className="font-mono text-[11px] text-[#546D67]">
+                              {durationMs}
+                            </span>
+                          )}
+                          <Badge
+                            variant={
+                              lifecycleStatus === "COMPLETED" || lifecycleStatus === "SUCCESS"
+                                ? "emerald"
+                                : lifecycleStatus === "FAILED"
+                                  ? "danger"
+                                  : "amber"
+                            }
+                          >
+                            {lifecycleStatus}
+                          </Badge>
+                          <span className="text-[#546D67]">{formatTimestamp(run.createdAt)}</span>
+                        </div>
+                      </div>
+                      {outputSummary && <p className="text-[#334B46]">{outputSummary}</p>}
+                      {nextAction && (
+                        <p className="font-mono text-[10px] text-[#657C76]">
+                          Next: {nextAction} · exec {run.executionId.slice(0, 8)}
+                        </p>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={run.executionStatus === "SUCCESS" ? "emerald" : "amber"}>
-                        {run.executionStatus}
-                      </Badge>
-                      <span className="text-[#546D67]">{formatTimestamp(run.createdAt)}</span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </CardContent>
             )}
           </Card>

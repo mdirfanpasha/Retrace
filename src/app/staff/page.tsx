@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, CheckCircle2, FileSearch, Film, RotateCcw, Shield } from "lucide-react";
+import { Bot, Camera, CheckCircle2, FileSearch, Film, RotateCcw, Shield } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Alert } from "@/components/ui/alert";
@@ -192,6 +192,12 @@ export default function StaffDashboardPage() {
               <Button>
                 <Film className="h-4 w-4" aria-hidden="true" />
                 Camera Search &amp; Footage
+              </Button>
+            </Link>
+            <Link href="/staff/agents">
+              <Button variant="secondary">
+                <Bot className="h-4 w-4" aria-hidden="true" />
+                Live 6-Agent Monitor
               </Button>
             </Link>
             <Link href="/staff/candidates">

@@ -15,6 +15,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json-summary"],
       include: [
+        "src/agents/**/*.ts",
         "src/lib/matching/**/*.ts",
         "src/lib/agents/**/*.ts",
         "src/lib/server/api-helpers.ts",

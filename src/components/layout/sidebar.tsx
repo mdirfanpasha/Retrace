@@ -61,7 +61,7 @@ const STAFF_PRIMARY_NAV: NavItem[] = [
     href: "/staff/recovery",
     label: "Recovery Desk",
     icon: CheckCircle2,
-    matchPrefix: ["/staff/recovery", "/staff/verification", "/staff/audit"],
+    matchPrefix: ["/staff/recovery", "/staff/verification", "/staff/audit", "/staff/agents"],
   },
   {
     href: "/staff/footage",

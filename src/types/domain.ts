@@ -84,14 +84,18 @@ export interface ExtractedAttributeConfidence {
 
 export interface VisualFingerprint {
   category: string;
+  objectType?: string;
   primaryColor: string;
   secondaryColor: string;
   brand: string;
   model: string;
   shape: string;
+  material?: string;
   visibleFeatures: string[];
   accessories: string[];
+  visibleDamage?: string[];
   condition: string;
+  imageQuality?: "high" | "medium" | "low" | "missing";
   uncertainAttributes: string[];
   sourceNotes: string[];
   attributeConfidence?: Record<string, "high" | "medium" | "low" | "user_corrected">;
