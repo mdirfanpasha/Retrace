@@ -68,21 +68,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const authMode: "supabase" | "local_test" = supabaseConfigured ? "supabase" : "local_test";
   const googleOAuthEnabled = process.env.NEXT_PUBLIC_SUPABASE_GOOGLE_AUTH_ENABLED === "true";
 
+  const inFlightSyncRef = React.useRef<Promise<UserProfile> | null>(null);
+
   const syncServerProfile = React.useCallback(async (accessToken?: string): Promise<UserProfile> => {
-    const headers: Record<string, string> = {};
-    if (accessToken) {
-      headers.Authorization = `Bearer ${accessToken}`;
+    if (inFlightSyncRef.current) {
+      return inFlightSyncRef.current;
     }
-    const res = await fetch("/api/v1/auth/session", {
-      headers,
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      const payload = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(payload.error || `Unable to sync user profile (HTTP ${res.status})`);
+    const run = (async () => {
+      const headers: Record<string, string> = {};
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+      }
+      const res = await fetch("/api/v1/auth/session", {
+        headers,
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const payload = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(payload.error || `Unable to sync user profile (HTTP ${res.status})`);
+      }
+      const data = (await res.json()) as { user: UserProfile };
+      return data.user;
+    })();
+    inFlightSyncRef.current = run;
+    try {
+      return await run;
+    } finally {
+      inFlightSyncRef.current = null;
     }
-    const data = (await res.json()) as { user: UserProfile };
-    return data.user;
   }, []);
 
   React.useEffect(() => {

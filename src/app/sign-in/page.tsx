@@ -56,7 +56,8 @@ type AuthTab = "signin" | "register" | "reset";
 function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/dashboard";
+  const rawNext = searchParams.get("next") || "/dashboard";
+  const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
   const urlError = searchParams.get("error");
   const {
     user,
@@ -81,10 +82,10 @@ function SignInContent() {
   const [notice, setNotice] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (user) {
-      router.replace(nextPath);
+    if (user && typeof window !== "undefined") {
+      window.location.assign(nextPath);
     }
-  }, [user, nextPath, router]);
+  }, [user, nextPath]);
 
   async function handleEmailSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -97,10 +98,13 @@ function SignInContent() {
     setBusy(true);
     try {
       await signInWithEmail(email, password);
-      router.replace(nextPath);
+      if (typeof window !== "undefined") {
+        window.location.assign(nextPath);
+      } else {
+        router.replace(nextPath);
+      }
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : "Sign-in failed.");
-    } finally {
       setBusy(false);
     }
   }
