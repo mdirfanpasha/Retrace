@@ -6,6 +6,8 @@ import { checkRateLimit } from "@/lib/server/rate-limit";
 import { SupabasePersistenceError } from "@/lib/server/errors";
 import { submitVerificationSchema } from "@/lib/validation/schemas";
 
+export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(req);
   if ("response" in auth) return auth.response;

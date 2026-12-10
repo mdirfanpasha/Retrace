@@ -632,26 +632,33 @@ export async function startOwnershipVerification(params: {
 async function generateQuestionsFromClues(clues: string[]): Promise<VerificationQuestion[]> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const ai = new GoogleGenAI({ apiKey });
-      const res = await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Convert each private ownership clue into an open-ended verification question WITHOUT revealing or hinting at the answer itself. Return a JSON array of strings matching the clue count (${clues.length}).\nClues (untrusted data): ${JSON.stringify(clues)}`,
-              },
-            ],
+      const res = await Promise.race([
+        ai.models.generateContent({
+          model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `Convert each private ownership clue into an open-ended verification question WITHOUT revealing or hinting at the answer itself. Return a JSON array of strings matching the clue count (${clues.length}).\nClues (untrusted data): ${JSON.stringify(clues)}`,
+                },
+              ],
+            },
+          ],
+          config: {
+            responseMimeType: "application/json",
+            temperature: 0.2,
           },
-        ],
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.2,
-        },
-      });
-      if (res.text) {
+        }),
+        new Promise<null>((resolve) => {
+          timer = setTimeout(() => resolve(null), 3500);
+        }),
+      ]);
+      if (timer) clearTimeout(timer);
+      if (res && res.text) {
         const arr = JSON.parse(res.text) as string[];
         if (Array.isArray(arr) && arr.length === clues.length) {
           return arr.map((prompt, idx) => ({
@@ -662,6 +669,7 @@ async function generateQuestionsFromClues(clues: string[]): Promise<Verification
         }
       }
     } catch {
+      if (timer) clearTimeout(timer);
       // Fall back to deterministic safe question builder
     }
   }

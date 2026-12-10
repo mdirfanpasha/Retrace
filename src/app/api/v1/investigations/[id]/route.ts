@@ -85,7 +85,10 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
     }
 
     const trails = buildConsistentObjectTrails(sightings);
-    const caseVerification = verifications.find((v) => v.caseId === id) ?? null;
+    const caseVerification =
+      verifications.find((v) => v.caseId === id && v.status === "VERIFIED") ??
+      verifications.find((v) => v.caseId === id) ??
+      null;
     const caseRecovery = recoveries.find((r) => r.caseId === id) ?? null;
 
     return NextResponse.json({
