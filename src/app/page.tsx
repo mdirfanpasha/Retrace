@@ -62,9 +62,9 @@ export default function LandingPage() {
                     I Found Something
                   </Button>
                 </Link>
-                <Link href="/dashboard">
-                  <Button variant="ghost" size="lg">
-                    Open Dashboard
+                <Link href="/demo">
+                  <Button variant="outline" size="lg">
+                    Explore RETRACE Demo
                   </Button>
                 </Link>
               </div>

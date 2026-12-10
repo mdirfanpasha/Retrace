@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Chrome,
@@ -484,6 +485,20 @@ function SignInContent() {
               </div>
             </div>
           )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#168B8D]/25 bg-[#D4EEEA]/65 p-3.5 text-xs">
+            <div className="space-y-0.5">
+              <p className="font-semibold text-[#213D37]">Evaluating RETRACE?</p>
+              <p className="text-[#546D67]">
+                Inspect synthetic Nova Campus matching, trails, and agents without signing in.
+              </p>
+            </div>
+            <Link href="/demo">
+              <Button type="button" variant="secondary" size="sm">
+                Explore RETRACE Demo
+              </Button>
+            </Link>
+          </div>
 
           <div className="flex items-center gap-2 rounded-2xl border border-white bg-white/75 p-3.5 text-xs text-[#546D67]">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />

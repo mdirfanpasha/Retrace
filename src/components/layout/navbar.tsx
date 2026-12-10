@@ -9,6 +9,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 
 const PUBLIC_LINKS = [
+  { href: "/demo", label: "Explore Demo" },
   { href: "/how-it-works", label: "How It Works" },
   { href: "/about", label: "About RETRACE" },
   { href: "/privacy", label: "Privacy & Safety" },
