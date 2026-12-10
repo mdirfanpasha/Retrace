@@ -62,6 +62,7 @@ function main() {
       "tests/lost-found-core-workflow.test.ts",
       "tests/supabase-auth-db.test.tsx",
       "tests/demo-sandbox-security.test.tsx",
+      "tests/security-regression.test.ts",
     ])
   );
   results.push(
@@ -96,7 +97,9 @@ function main() {
   }
 
   // Dependency audit (npm audit --audit-level=high)
-  results.push(runStep("Dependency Security Audit (npm audit)", "npm", ["audit", "--audit-level=high"]));
+  results.push(
+    runStep("Dependency Security Audit (npm audit)", "npm", ["audit", "--audit-level=high"])
+  );
 
   // Supabase pgTAP local CLI check
   const hasSupabaseCli =

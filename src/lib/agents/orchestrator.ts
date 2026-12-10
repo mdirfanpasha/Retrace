@@ -3,7 +3,7 @@ import { extractVisualFingerprint } from "@/lib/ai/visual-fingerprint";
 import { calculateCandidateMatch, type MatchingWeights } from "@/lib/matching/matching-engine";
 import { buildConsistentObjectTrails } from "@/lib/agents/trail-builder";
 import { retraceRepo } from "@/lib/server/repository";
-import { generateCaseId, haversineDistanceMeters } from "@/lib/utils";
+import { generateCaseId, haversineDistanceMeters, withTimeout } from "@/lib/utils";
 import type {
   AgentId,
   AgentRunRecord,
@@ -56,8 +56,15 @@ async function recordAgentRun(params: {
   inputReference: string;
   structuredOutput: Record<string, unknown>;
   executionStatus: "SUCCESS" | "DEGRADED" | "FAILED";
+  durationMs?: number;
+  nextWorkflowAction?: string;
   errors?: string[];
 }): Promise<AgentRunRecord> {
+  const enrichedOutput: Record<string, unknown> = {
+    ...params.structuredOutput,
+    durationMs: params.durationMs ?? 0,
+    ...(params.nextWorkflowAction ? { nextWorkflowAction: params.nextWorkflowAction } : {}),
+  };
   const run: AgentRunRecord = {
     runId: generateCaseId("RUN"),
     executionId: crypto.randomUUID(),
@@ -65,7 +72,7 @@ async function recordAgentRun(params: {
     agentId: params.agentId,
     operation: params.operation,
     inputReference: params.inputReference,
-    structuredOutput: params.structuredOutput,
+    structuredOutput: enrichedOutput,
     executionStatus: params.executionStatus,
     errors: params.errors,
     createdAt: new Date().toISOString(),
@@ -320,6 +327,7 @@ export async function runMatchingForLostReport(
   existingCase?: CaseRecord,
   weights?: MatchingWeights
 ): Promise<CandidateMatch[]> {
+  const matchStartedAt = Date.now();
   let caseRecord = existingCase ?? (await retraceRepo.getCase(lost.caseId));
   if (caseRecord && caseRecord.workflowStage === "VISUAL_FINGERPRINT_CREATED") {
     caseRecord = await transitionCaseWorkflow(caseRecord, "MATCH_SEARCH_STARTED");
@@ -331,6 +339,7 @@ export async function runMatchingForLostReport(
 
   for (const found of foundReports) {
     if (found.institutionId !== lost.institutionId) continue;
+    if (found.status === "RECOVERED" || found.status === "CLOSED") continue;
 
     // Duplicate suppression: reuse matchId if lost+found pair already evaluated
     const prior = existingMatches.find(
@@ -345,7 +354,9 @@ export async function runMatchingForLostReport(
     results.push(computed);
   }
 
-  results.sort((a, b) => b.rankingScore - a.rankingScore);
+  results.sort(
+    (a, b) => b.rankingScore - a.rankingScore || a.foundReportId.localeCompare(b.foundReportId)
+  );
   const viable = results.filter((m) => m.status === "POTENTIAL_MATCH");
 
   if (caseRecord) {
@@ -383,6 +394,8 @@ export async function runMatchingForLostReport(
     agentId: "AGENT_3_MATCHING",
     operation: "rank_candidate_matches",
     inputReference: lost.reportId,
+    durationMs: Date.now() - matchStartedAt,
+    nextWorkflowAction: viable.length > 0 ? "VERIFICATION_REQUIRED" : "MONITOR_FOR_FOUND_ITEMS",
     structuredOutput: {
       evaluatedCount: results.length,
       viableCandidateCount: viable.length,
@@ -403,6 +416,7 @@ export async function runMatchingForFoundReport(
   const createdMatches: CandidateMatch[] = [];
   for (const lost of lostReports) {
     if (lost.institutionId !== found.institutionId) continue;
+    if (lost.status === "RECOVERED" || lost.status === "CLOSED") continue;
     const matches = await runMatchingForLostReport(lost, undefined, weights);
     const matchingThisFound = matches.find((m) => m.foundReportId === found.reportId);
     if (matchingThisFound) createdMatches.push(matchingThisFound);
@@ -632,10 +646,9 @@ export async function startOwnershipVerification(params: {
 async function generateQuestionsFromClues(clues: string[]): Promise<VerificationQuestion[]> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const ai = new GoogleGenAI({ apiKey });
-      const res = await Promise.race([
+      const res = await withTimeout(
         ai.models.generateContent({
           model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
           contents: [
@@ -653,12 +666,10 @@ async function generateQuestionsFromClues(clues: string[]): Promise<Verification
             temperature: 0.2,
           },
         }),
-        new Promise<null>((resolve) => {
-          timer = setTimeout(() => resolve(null), 3500);
-        }),
-      ]);
-      if (timer) clearTimeout(timer);
-      if (res && res.text) {
+        3_500,
+        "Gemini verification question drafting"
+      );
+      if (res.text) {
         const arr = JSON.parse(res.text) as string[];
         if (Array.isArray(arr) && arr.length === clues.length) {
           return arr.map((prompt, idx) => ({
@@ -669,7 +680,6 @@ async function generateQuestionsFromClues(clues: string[]): Promise<Verification
         }
       }
     } catch {
-      if (timer) clearTimeout(timer);
       // Fall back to deterministic safe question builder
     }
   }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
-import { retraceRepo, SupabasePersistenceError } from "@/lib/server/repository";
+import { handleApiError } from "@/lib/server/api-helpers";
+import { retraceRepo } from "@/lib/server/repository";
 import { ensureNovaCampusSeeded } from "@/lib/server/demo-seed";
 
 export async function GET(req: NextRequest) {
@@ -36,12 +37,6 @@ export async function GET(req: NextRequest) {
           : "local_test_fallback",
     });
   } catch (err) {
-    if (err instanceof SupabasePersistenceError) {
-      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
-    }
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to initialize Supabase session." },
-      { status: 500 }
-    );
+    return handleApiError(err, "auth:session:GET", "Failed to initialize Supabase session.");
   }
 }

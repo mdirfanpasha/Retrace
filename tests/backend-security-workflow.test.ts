@@ -33,13 +33,19 @@ describe("Security, Authorization, File Validation & Full 12-Step Recovery Journ
   });
 
   it("blocks unauthenticated requests and enforces cross-user private case isolation", async () => {
-    const unauthRes = await getLostReports(makeReq("http://localhost:3000/api/v1/reports/lost", "GET"));
+    const unauthRes = await getLostReports(
+      makeReq("http://localhost:3000/api/v1/reports/lost", "GET")
+    );
     expect(unauthRes.status).toBe(401);
 
     const finderSession = issueLocalEvalToken("user-finder-1")!;
     // Finder must NOT be able to read student's lost report LOST-NOVA-001
     const crossUserRes = await getLostById(
-      makeReq("http://localhost:3000/api/v1/reports/lost/LOST-NOVA-001", "GET", finderSession.token),
+      makeReq(
+        "http://localhost:3000/api/v1/reports/lost/LOST-NOVA-001",
+        "GET",
+        finderSession.token
+      ),
       { params: Promise.resolve({ id: "LOST-NOVA-001" }) }
     );
     expect(crossUserRes.status).toBe(403);
@@ -79,7 +85,9 @@ describe("Security, Authorization, File Validation & Full 12-Step Recovery Journ
     expect(verifyImageMagicBytes(fakeExe, "image/jpeg")).toBe(false);
     expect(verifyMp4MagicBytes(fakeExe)).toBe(false);
 
-    const validPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+    const validPng = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+    ]);
     expect(verifyImageMagicBytes(validPng, "image/png")).toBe(true);
 
     const studentSession = issueLocalEvalToken("user-student-1")!;

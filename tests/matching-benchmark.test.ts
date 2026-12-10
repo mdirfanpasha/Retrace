@@ -25,7 +25,12 @@ function makeLost(overrides: Partial<LostReport> = {}): LostReport {
       accessories: ["carabiner"],
       contactPreference: "in_app",
     },
-    lastSeenLocation: { label: "Library", latitude: 37.4275, longitude: -122.1696, approximate: false },
+    lastSeenLocation: {
+      label: "Library",
+      latitude: 37.4275,
+      longitude: -122.1696,
+      approximate: false,
+    },
     lastSeenTimestamp: "2026-12-10T11:00:00.000Z",
     status: "PENDING",
     createdAt: "2026-12-10T11:05:00.000Z",
@@ -51,7 +56,12 @@ function makeFound(overrides: Partial<FoundReport> = {}): FoundReport {
       accessories: [],
       contactPreference: "institutional_desk",
     },
-    foundLocation: { label: "East Gate", latitude: 37.4291, longitude: -122.1673, approximate: false },
+    foundLocation: {
+      label: "East Gate",
+      latitude: 37.4291,
+      longitude: -122.1673,
+      approximate: false,
+    },
     foundTimestamp: "2026-12-10T11:25:00.000Z",
     storageLocationPrivate: "Security Locker B1",
     status: "PENDING",
@@ -100,13 +110,18 @@ describe("Multimodal Matching Engine & Contradiction Detection", () => {
 
     const teleport = makeFound({
       reportId: "FOUND-FAR",
-      foundLocation: { label: "Far City", latitude: 37.7749, longitude: -122.4194, approximate: false },
+      foundLocation: {
+        label: "Far City",
+        latitude: 37.7749,
+        longitude: -122.4194,
+        approximate: false,
+      },
       foundTimestamp: "2026-12-10T11:02:00.000Z", // ~50km in 2 min
     });
     const farRes = calculateCandidateMatch(makeLost(), teleport);
-    expect(farRes.contradictions.some((c) => c.includes("Impossible spatial-temporal transition"))).toBe(
-      true
-    );
+    expect(
+      farRes.contradictions.some((c) => c.includes("Impossible spatial-temporal transition"))
+    ).toBe(true);
   });
 
   it("achieves high precision and recall across curated benchmark fixture set", () => {
@@ -279,12 +294,19 @@ describe("Multimodal Matching Engine & Contradiction Detection", () => {
     });
     const brandRes = calculateCandidateMatch(lost, wrongBrand);
     expect(brandRes.contradictions.some((c) => c.toLowerCase().includes("brand"))).toBe(true);
-    expect(brandRes.rankingScore).toBeLessThan(calculateCandidateMatch(lost, makeFound()).rankingScore);
+    expect(brandRes.rankingScore).toBeLessThan(
+      calculateCandidateMatch(lost, makeFound()).rankingScore
+    );
 
     // 4. Correct item, distant location (> 20km away)
     const distant = makeFound({
       reportId: "FOUND-DISTANT",
-      foundLocation: { label: "Remote Campus", latitude: 37.65, longitude: -122.4, approximate: false },
+      foundLocation: {
+        label: "Remote Campus",
+        latitude: 37.65,
+        longitude: -122.4,
+        approximate: false,
+      },
       foundTimestamp: "2026-12-10T16:00:00.000Z",
     });
     const distantRes = calculateCandidateMatch(lost, distant);

@@ -10,6 +10,8 @@ import { generateCaseId } from "@/lib/utils";
 import { createFoundReportSchema } from "@/lib/validation/schemas";
 import type { FoundReport, ItemCategory } from "@/types/domain";
 
+export const maxDuration = 30;
+
 function projectFoundReport(report: FoundReport, actorUid: string, isStaff: boolean): FoundReport {
   if (isStaff || report.finderId === actorUid) {
     return report;

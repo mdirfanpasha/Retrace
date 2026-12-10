@@ -48,7 +48,9 @@ describe("Public AI Evaluator Mode (/demo) — Isolation & Security Acceptance",
     expect(data.lostReports.length).toBeGreaterThanOrEqual(2);
     expect(data.foundReports.length).toBeGreaterThanOrEqual(4);
     expect(data.matches.length).toBeGreaterThanOrEqual(2);
-    expect(data.sightings.every((s: { syntheticDemo?: boolean }) => s.syntheticDemo === true)).toBe(true);
+    expect(data.sightings.every((s: { syntheticDemo?: boolean }) => s.syntheticDemo === true)).toBe(
+      true
+    );
     expect(data.agentRuns.length).toBe(6);
 
     // Top backpack match must beat decoys deterministically

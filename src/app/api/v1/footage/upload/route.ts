@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
+import { handleApiError } from "@/lib/server/api-helpers";
 import { recordAuditEvent } from "@/lib/agents/orchestrator";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 import { retraceRepo } from "@/lib/server/repository";
 import { storeAuthorisedFootage } from "@/lib/server/storage";
 import { generateCaseId } from "@/lib/utils";
@@ -10,13 +12,24 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuth(req, ["STAFF", "ADMIN"]);
   if ("response" in auth) return auth.response;
 
-  const recordings = await retraceRepo.listRecordings();
-  return NextResponse.json({ recordings });
+  try {
+    const recordings = (await retraceRepo.listRecordings()).filter(
+      (r) => r.institutionId === auth.actor.institutionId
+    );
+    return NextResponse.json({ recordings });
+  } catch (err) {
+    return handleApiError(err, "footage:upload:GET", "Failed to load recordings.");
+  }
 }
 
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(req, ["STAFF", "ADMIN"]);
   if ("response" in auth) return auth.response;
+
+  const rl = checkRateLimit(`footage-upload:${auth.actor.uid}`, 10, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded for footage upload." }, { status: 429 });
+  }
 
   try {
     const formData = await req.formData();
@@ -24,13 +37,18 @@ export async function POST(req: NextRequest) {
     const cameraId = String(formData.get("cameraId") || "").trim();
     const recordingStart = String(formData.get("recordingStart") || new Date().toISOString());
     const durationSeconds = Number(formData.get("durationSeconds") || "60");
-    const label = String(formData.get("label") || "Authorised institutional MP4 clip");
+    const label = String(formData.get("label") || "Authorised institutional MP4 clip").slice(
+      0,
+      140
+    );
 
     if (!cameraId) {
       return NextResponse.json({ error: "cameraId is required." }, { status: 400 });
     }
     const cameras = await retraceRepo.listCameras();
-    const cam = cameras.find((c) => c.cameraId === cameraId);
+    const cam = cameras.find(
+      (c) => c.cameraId === cameraId && c.institutionId === auth.actor.institutionId
+    );
     if (!cam || !cam.authorized) {
       return NextResponse.json({ error: "Camera not found or not authorised." }, { status: 400 });
     }
@@ -57,7 +75,10 @@ export async function POST(req: NextRequest) {
       institutionId: auth.actor.institutionId,
       storagePath: stored.storagePath,
       recordingStart,
-      durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : 60,
+      durationSeconds:
+        Number.isFinite(durationSeconds) && durationSeconds > 0
+          ? Math.min(86_400, Math.round(durationSeconds))
+          : 60,
       uploadedBy: auth.actor.uid,
       uploadTime: now,
       processingStatus: "UPLOADED",

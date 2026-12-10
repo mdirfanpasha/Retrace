@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
+import { handleApiError } from "@/lib/server/api-helpers";
 import { ensureNovaCampusSeeded } from "@/lib/server/demo-seed";
-import { retraceRepo, SupabasePersistenceError } from "@/lib/server/repository";
+import { retraceRepo } from "@/lib/server/repository";
 
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(req);
@@ -90,12 +91,6 @@ export async function GET(req: NextRequest) {
       adminPrivilegesActive: retraceRepo.hasAdminPrivileges(),
     });
   } catch (err) {
-    if (err instanceof SupabasePersistenceError) {
-      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
-    }
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load dashboard data." },
-      { status: 500 }
-    );
+    return handleApiError(err, "dashboard:GET", "Failed to load dashboard data.");
   }
 }

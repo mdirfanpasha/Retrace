@@ -1,6 +1,6 @@
 import type { CaseStatus, ItemCategory } from "@/types/domain";
 
-export const ITEM_CATEGORIES: readonly ItemCategory[] = [
+export const ITEM_CATEGORIES = [
   "Bags",
   "Backpacks",
   "Smartphones",
@@ -13,7 +13,7 @@ export const ITEM_CATEGORIES: readonly ItemCategory[] = [
   "Keys",
   "Headphones",
   "Other accessories",
-] as const;
+] as const satisfies readonly ItemCategory[];
 
 export const DEFAULT_MATCHING_WEIGHTS = {
   imageSimilarity: 0.35,

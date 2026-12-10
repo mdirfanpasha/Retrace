@@ -8,6 +8,8 @@ import { checkRateLimit } from "@/lib/server/rate-limit";
 import { retraceRepo } from "@/lib/server/repository";
 import { runMatchSchema } from "@/lib/validation/schemas";
 
+export const maxDuration = 30;
+
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(req);
   if ("response" in auth) return auth.response;

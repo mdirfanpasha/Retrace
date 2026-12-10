@@ -16,7 +16,10 @@ import type { CameraRecord, LostReport, RecoveryRecord, SightingRecord } from "@
 
 vi.mock("next/dynamic", () => ({
   default: () => {
-    return function MockLeafletDynamic(props: { markers: MapMarkerNode[]; onSelectLocation?: (c: { latitude: number; longitude: number }) => void }) {
+    return function MockLeafletDynamic(props: {
+      markers: MapMarkerNode[];
+      onSelectLocation?: (c: { latitude: number; longitude: number }) => void;
+    }) {
       return (
         <div data-testid="leaflet-dynamic-stub">
           <span>Tiles: {MAP_CONFIG.tileUrl}</span>
@@ -143,7 +146,12 @@ describe("Leaflet + OpenStreetMap Integration & Trail Geometry", () => {
         accessories: [],
         contactPreference: "in_app",
       },
-      lastSeenLocation: { label: "Library", latitude: 37.4275, longitude: -122.1696, approximate: false },
+      lastSeenLocation: {
+        label: "Library",
+        latitude: 37.4275,
+        longitude: -122.1696,
+        approximate: false,
+      },
       lastSeenTimestamp: "2026-12-10T10:55:00.000Z",
       status: "POTENTIAL_MATCH",
       createdAt: "2026-12-10T11:00:00.000Z",
@@ -187,7 +195,9 @@ describe("Leaflet + OpenStreetMap Integration & Trail Geometry", () => {
 
     // Only S-1 -> S-2 is plausible; incompatible S-3 must NOT connect!
     expect(trailSegments.length).toBe(1);
-    expect(markers.some((m) => m.kind === "last_known_sighting" && m.id === "S-3-INCOMPATIBLE")).toBe(true);
+    expect(
+      markers.some((m) => m.kind === "last_known_sighting" && m.id === "S-3-INCOMPATIBLE")
+    ).toBe(true);
     expect(markers.some((m) => m.kind === "recovery" && m.recoveryId === "REC-1")).toBe(true);
   });
 
@@ -224,13 +234,7 @@ describe("Leaflet + OpenStreetMap Integration & Trail Geometry", () => {
       },
     ];
 
-    render(
-      <CampusMap
-        markers={markers}
-        interactivePicker
-        onSelectLocation={onSelectLocation}
-      />
-    );
+    render(<CampusMap markers={markers} interactivePicker onSelectLocation={onSelectLocation} />);
 
     expect(screen.getByText(/Records Without Coordinates/i)).toBeInTheDocument();
 

@@ -10,6 +10,8 @@ import { generateCaseId } from "@/lib/utils";
 import { createLostReportSchema } from "@/lib/validation/schemas";
 import type { ItemCategory, LostReport } from "@/types/domain";
 
+export const maxDuration = 30;
+
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(req);
   if ("response" in auth) return auth.response;

@@ -17,6 +17,7 @@ export async function approveOrRejectRecovery(params: {
   staffId: string;
   staffRole: UserRole;
 }): Promise<RecoveryRecord> {
+  const startedAt = Date.now();
   if (params.staffRole !== "STAFF" && params.staffRole !== "ADMIN") {
     await recordAuditEvent({
       actorId: params.staffId,
@@ -128,6 +129,8 @@ export async function approveOrRejectRecovery(params: {
       recoveryId: recovery.recoveryId,
       collectionLocation: params.collectionLocation,
       staffApproverId: params.staffId,
+      durationMs: Date.now() - startedAt,
+      nextWorkflowAction: "HANDOVER_COMPLETED",
     },
     executionStatus: "SUCCESS",
     createdAt: now,
@@ -152,6 +155,7 @@ export async function confirmRecoveryHandover(params: {
   staffRole: UserRole;
   handoverNotes?: string;
 }): Promise<RecoveryRecord> {
+  const startedAt = Date.now();
   if (params.staffRole !== "STAFF" && params.staffRole !== "ADMIN") {
     await recordAuditEvent({
       actorId: params.staffId,
@@ -237,6 +241,8 @@ export async function confirmRecoveryHandover(params: {
       recoveryId: recovery.recoveryId,
       completionTimestamp: now,
       caseClosed: true,
+      durationMs: Date.now() - startedAt,
+      nextWorkflowAction: "NONE_CLOSED",
     },
     executionStatus: "SUCCESS",
     createdAt: now,

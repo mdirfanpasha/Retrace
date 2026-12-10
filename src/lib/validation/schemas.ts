@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ITEM_CATEGORIES } from "@/lib/constants/categories";
 
-const categoryEnum = z.enum(ITEM_CATEGORIES as unknown as [string, ...string[]]);
+const categoryEnum = z.enum(ITEM_CATEGORIES);
 
 export const geoPointSchema = z.object({
   label: z.string().trim().min(2).max(200),

@@ -817,11 +817,21 @@ export class RetraceRepository {
     const rows = data ?? [];
     if (rows.length === 0) return [];
 
+    const caseIds = [...new Set(rows.map((r) => r.case_id))];
+    const lostIds = [...new Set(rows.map((r) => r.lost_report_id))];
+    const foundIds = [...new Set(rows.map((r) => r.found_report_id))];
+
     const reader = this.adminClient ?? sb;
     const [{ data: cases }, { data: losts }, { data: founds }] = await Promise.all([
-      reader.from("cases").select("id, case_code"),
-      reader.from("lost_reports").select("id, report_code"),
-      reader.from("found_reports").select("id, report_code"),
+      caseIds.length > 0
+        ? reader.from("cases").select("id, case_code").in("id", caseIds)
+        : Promise.resolve({ data: [] as { id: string; case_code: string }[] }),
+      lostIds.length > 0
+        ? reader.from("lost_reports").select("id, report_code").in("id", lostIds)
+        : Promise.resolve({ data: [] as { id: string; report_code: string }[] }),
+      foundIds.length > 0
+        ? reader.from("found_reports").select("id, report_code").in("id", foundIds)
+        : Promise.resolve({ data: [] as { id: string; report_code: string }[] }),
     ]);
 
     const cMap = new Map((cases ?? []).map((x) => [x.id, x.case_code]));
@@ -1155,7 +1165,14 @@ export class RetraceRepository {
     if (error) throw new SupabasePersistenceError(error.message, 500);
 
     const rows = data ?? [];
-    const { data: cases } = await sb.from("cases").select("id, case_code");
+    if (rows.length === 0) return [];
+    const caseIds = [
+      ...new Set(rows.map((r) => r.case_id).filter((id): id is string => Boolean(id))),
+    ];
+    const { data: cases } =
+      caseIds.length > 0
+        ? await sb.from("cases").select("id, case_code").in("id", caseIds)
+        : { data: [] as { id: string; case_code: string }[] };
     const cMap = new Map((cases ?? []).map((c) => [c.id, c.case_code]));
     return rows.map((r) => mapNotificationRow(r, r.case_id ? (cMap.get(r.case_id) ?? "") : ""));
   }
@@ -1247,14 +1264,23 @@ export class RetraceRepository {
       .limit(100);
     if (error) throw new SupabasePersistenceError(error.message, 500);
 
+    const rows = data ?? [];
+    if (rows.length === 0) return [];
+
+    const caseIds = [...new Set(rows.map((r) => r.case_id))];
+    const matchIds = [...new Set(rows.map((r) => r.match_id))];
     const [{ data: cases }, { data: matches }] = await Promise.all([
-      sb.from("cases").select("id, case_code"),
-      sb.from("candidate_matches").select("id, match_code"),
+      caseIds.length > 0
+        ? sb.from("cases").select("id, case_code").in("id", caseIds)
+        : Promise.resolve({ data: [] as { id: string; case_code: string }[] }),
+      matchIds.length > 0
+        ? sb.from("candidate_matches").select("id, match_code").in("id", matchIds)
+        : Promise.resolve({ data: [] as { id: string; match_code: string }[] }),
     ]);
     const cMap = new Map((cases ?? []).map((x) => [x.id, x.case_code]));
     const mMap = new Map((matches ?? []).map((x) => [x.id, x.match_code]));
 
-    return (data ?? []).map((r) =>
+    return rows.map((r) =>
       mapVerificationRow(r, cMap.get(r.case_id) ?? r.case_id, mMap.get(r.match_id) ?? r.match_id)
     );
   }
@@ -1325,10 +1351,16 @@ export class RetraceRepository {
       .limit(100);
     if (error) throw new SupabasePersistenceError(error.message, 500);
 
-    const { data: cases } = await sb.from("cases").select("id, case_code");
+    const rows = data ?? [];
+    if (rows.length === 0) return [];
+    const caseIds = [...new Set(rows.map((r) => r.case_id))];
+    const { data: cases } =
+      caseIds.length > 0
+        ? await sb.from("cases").select("id, case_code").in("id", caseIds)
+        : { data: [] as { id: string; case_code: string }[] };
     const cMap = new Map((cases ?? []).map((x) => [x.id, x.case_code]));
 
-    return (data ?? []).map((r) => mapRecoveryRow(r, cMap.get(r.case_id) ?? r.case_id, ""));
+    return rows.map((r) => mapRecoveryRow(r, cMap.get(r.case_id) ?? r.case_id, ""));
   }
 
   async appendAuditLog(entry: AuditLogEntry): Promise<void> {

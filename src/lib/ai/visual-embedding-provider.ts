@@ -2,6 +2,7 @@ import crypto from "crypto";
 import sharp from "sharp";
 import { GoogleGenAI } from "@google/genai";
 import { retraceRepo } from "@/lib/server/repository";
+import { withTimeout } from "@/lib/utils";
 
 export interface EmbeddingResult {
   vector: number[];
@@ -67,17 +68,21 @@ export class GoogleMultimodalEmbeddingAdapter implements VisualEmbeddingProvider
     }
 
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.embedContent({
-      model,
-      contents: [
-        {
-          inlineData: {
-            mimeType,
-            data: imageBuffer.toString("base64"),
+    const response = await withTimeout(
+      ai.models.embedContent({
+        model,
+        contents: [
+          {
+            inlineData: {
+              mimeType,
+              data: imageBuffer.toString("base64"),
+            },
           },
-        },
-      ],
-    });
+        ],
+      }),
+      3_500,
+      "Gemini multimodal embedding"
+    );
 
     const values = response.embeddings?.[0]?.values;
     if (!values || values.length === 0) {

@@ -192,11 +192,23 @@ describe("Automatic GPS Detection & Smart Location Picker", () => {
       .fn()
       // 1st call: permission denied (code 1)
       .mockImplementationOnce((_s: PositionCallback, error: PositionErrorCallback) => {
-        error({ code: 1, message: "User denied Geolocation", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+        error({
+          code: 1,
+          message: "User denied Geolocation",
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        });
       })
       // 2nd call: timeout (code 3)
       .mockImplementationOnce((_s: PositionCallback, error: PositionErrorCallback) => {
-        error({ code: 3, message: "Timeout expired", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+        error({
+          code: 3,
+          message: "Timeout expired",
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        });
       })
       // 3rd call: inaccurate GPS (> 120m)
       .mockImplementationOnce((success: PositionCallback) => {

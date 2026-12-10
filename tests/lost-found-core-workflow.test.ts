@@ -67,7 +67,11 @@ describe("Lost & Found Core Workflow — Two Accounts, Real Image Uploads, Contr
     const accountB = issueLocalEvalToken("user-finder-1")!;
 
     // 1. Account A uploads photo of black backpack with red accent
-    const lostFile = await makeTestPngFile("lost-pack.png", { r: 15, g: 15, b: 18 }, { r: 220, g: 30, b: 30 });
+    const lostFile = await makeTestPngFile(
+      "lost-pack.png",
+      { r: 15, g: 15, b: 18 },
+      { r: 220, g: 30, b: 30 }
+    );
     const lostFd = new FormData();
     lostFd.append("file", lostFile);
     const lostUploadRes = await uploadImage(
@@ -90,7 +94,8 @@ describe("Lost & Found Core Workflow — Two Accounts, Real Image Uploads, Contr
         model: "Commuter 24L",
         primaryColor: "black",
         secondaryColor: "red",
-        description: "Black backpack with a red side pocket and a white star patch on the front flap.",
+        description:
+          "Black backpack with a red side pocket and a white star patch on the front flap.",
         distinctiveFeatures: ["red side pocket", "white star patch"],
         accessories: ["carabiner"],
         lastSeenLocation: {
@@ -115,7 +120,11 @@ describe("Lost & Found Core Workflow — Two Accounts, Real Image Uploads, Contr
     expect(lostJson.report.visualFingerprint.embeddingVector.length).toBeGreaterThan(0);
 
     // 3. Account B uploads matching photo & submits True Match Found Backpack
-    const matchFile = await makeTestPngFile("found-match.png", { r: 18, g: 18, b: 22 }, { r: 215, g: 35, b: 35 });
+    const matchFile = await makeTestPngFile(
+      "found-match.png",
+      { r: 18, g: 18, b: 22 },
+      { r: 215, g: 35, b: 35 }
+    );
     const matchFd = new FormData();
     matchFd.append("file", matchFile);
     const matchUploadRes = await uploadImage(
@@ -135,7 +144,8 @@ describe("Lost & Found Core Workflow — Two Accounts, Real Image Uploads, Contr
         model: "Unknown",
         primaryColor: "black",
         secondaryColor: "red",
-        description: "Found a black backpack with a red side pocket and white star patch near East Gate.",
+        description:
+          "Found a black backpack with a red side pocket and white star patch near East Gate.",
         distinctiveFeatures: ["red side pocket", "white star patch"],
         foundLocation: {
           label: "Nova Campus East Gate",
@@ -156,7 +166,11 @@ describe("Lost & Found Core Workflow — Two Accounts, Real Image Uploads, Contr
     const foundTrueId: string = (await foundTrueRes.json()).report.reportId;
 
     // 4. Account B submits visually similar backpack with a CONTRADICTORY patch ("yellow circle patch")
-    const decoyFile = await makeTestPngFile("found-decoy.png", { r: 20, g: 20, b: 24 }, { r: 230, g: 210, b: 20 });
+    const decoyFile = await makeTestPngFile(
+      "found-decoy.png",
+      { r: 20, g: 20, b: 24 },
+      { r: 230, g: 210, b: 20 }
+    );
     const decoyFd = new FormData();
     decoyFd.append("file", decoyFile);
     const decoyUploadRes = await uploadImage(
@@ -242,7 +256,11 @@ describe("Lost & Found Core Workflow — Two Accounts, Real Image Uploads, Contr
 
     // 7. Verify report & match notification persisted for Account A (without exposing private storage)
     const persistedLostRes = await getLostById(
-      makeJsonReq(`http://localhost:3000/api/v1/reports/lost/${lostReportId}`, "GET", accountA.token),
+      makeJsonReq(
+        `http://localhost:3000/api/v1/reports/lost/${lostReportId}`,
+        "GET",
+        accountA.token
+      ),
       { params: Promise.resolve({ id: lostReportId }) }
     );
     expect(persistedLostRes.status).toBe(200);

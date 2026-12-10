@@ -2,11 +2,7 @@ import { execSync } from "node:child_process";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import {
-  handleApiError,
-  parsePaginationLimit,
-  parseValidatedJson,
-} from "@/lib/server/api-helpers";
+import { handleApiError, parsePaginationLimit, parseValidatedJson } from "@/lib/server/api-helpers";
 import { SupabasePersistenceError } from "@/lib/server/errors";
 
 describe("API Helpers & Architecture Hygiene", () => {
@@ -33,15 +29,15 @@ describe("API Helpers & Architecture Hygiene", () => {
 
   it("clamps pagination limits safely across missing, invalid, and out-of-range parameters", () => {
     expect(parsePaginationLimit(new NextRequest("https://example.test/api/reports"))).toBe(50);
-    expect(parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=abc"))).toBe(
-      50
-    );
-    expect(parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=-10"))).toBe(
-      1
-    );
-    expect(parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=999"))).toBe(
-      100
-    );
+    expect(
+      parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=abc"))
+    ).toBe(50);
+    expect(
+      parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=-10"))
+    ).toBe(1);
+    expect(
+      parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=999"))
+    ).toBe(100);
     expect(
       parsePaginationLimit(new NextRequest("https://example.test/api/reports?limit=24.8"), 25, 50)
     ).toBe(24);

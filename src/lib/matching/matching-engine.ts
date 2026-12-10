@@ -265,8 +265,9 @@ export function calculateCandidateMatch(
         }
       }
       if (
-        foundAllText.includes(`no ${nounTokens[0]}`) ||
-        foundAllText.includes(`without ${nounTokens[0]}`)
+        nounTokens.some(
+          (n) => foundAllText.includes(`no ${n}`) || foundAllText.includes(`without ${n}`)
+        )
       ) {
         contradictions.push(
           `Missing reported feature: "${feat}" explicitly absent in found report.`

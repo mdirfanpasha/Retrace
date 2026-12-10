@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { generateVisualEmbedding } from "@/lib/ai/visual-embedding-provider";
+import { withTimeout } from "@/lib/utils";
 import type { ItemCategory, PublicItemAttributes, VisualFingerprint } from "@/types/domain";
 
 const geminiFingerprintSchema = z.object({
@@ -15,7 +16,7 @@ const geminiFingerprintSchema = z.object({
   condition: z.string(),
   uncertainAttributes: z.array(z.string()),
   sourceNotes: z.array(z.string()),
-  attributeConfidence: z.record(z.enum(["high", "medium", "low"])).optional(),
+  attributeConfidence: z.record(z.string(), z.enum(["high", "medium", "low"])).optional(),
 });
 
 const FINGERPRINT_JSON_SCHEMA = {
@@ -52,7 +53,7 @@ const FINGERPRINT_JSON_SCHEMA = {
   ],
 };
 
-async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 1): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -60,7 +61,7 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
     } catch (err) {
       lastErr = err;
       if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 350 * Math.pow(2, attempt)));
+        await new Promise((r) => setTimeout(r, 300 * Math.pow(2, attempt)));
       }
     }
   }
@@ -101,28 +102,32 @@ export async function extractVisualFingerprint(params: {
       ].join("\n");
 
       const response = await withRetry(() =>
-        ai.models.generateContent({
-          model: modelName,
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: prompt },
-                {
-                  inlineData: {
-                    mimeType: imageMimeType || "image/webp",
-                    data: imageBuffer.toString("base64"),
+        withTimeout(
+          ai.models.generateContent({
+            model: modelName,
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { text: prompt },
+                  {
+                    inlineData: {
+                      mimeType: imageMimeType || "image/webp",
+                      data: imageBuffer.toString("base64"),
+                    },
                   },
-                },
-              ],
+                ],
+              },
+            ],
+            config: {
+              responseMimeType: "application/json",
+              responseJsonSchema: FINGERPRINT_JSON_SCHEMA,
+              temperature: 0.1,
             },
-          ],
-          config: {
-            responseMimeType: "application/json",
-            responseJsonSchema: FINGERPRINT_JSON_SCHEMA,
-            temperature: 0.1,
-          },
-        })
+          }),
+          4_500,
+          "Gemini visual extraction"
+        )
       );
 
       const rawText = response.text;

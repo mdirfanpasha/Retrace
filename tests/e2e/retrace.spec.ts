@@ -36,9 +36,7 @@ test.describe("RETRACE End-to-End Browser Journey", () => {
 
       // Forgot Password tab
       await page.getByRole("tab", { name: /Forgot Password/i }).click();
-      await expect(
-        page.getByRole("button", { name: /Send Password Reset Email/i })
-      ).toBeVisible();
+      await expect(page.getByRole("button", { name: /Send Password Reset Email/i })).toBeVisible();
       return;
     }
 
@@ -64,7 +62,9 @@ test.describe("RETRACE End-to-End Browser Journey", () => {
 
     await page.waitForURL("**/investigations/CASE-*");
     const caseId = page.url().split("/").pop()!;
-    await expect(page.getByRole("heading", { name: "Playwright Navy Crimson Backpack" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Playwright Navy Crimson Backpack" })
+    ).toBeVisible();
 
     await page.getByRole("button", { name: /Sign out/i }).click();
     await page.goto("/sign-in");
@@ -93,7 +93,10 @@ test.describe("RETRACE End-to-End Browser Journey", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto(`/investigations/${caseId}`);
-    await page.getByRole("button", { name: /Start Ownership Verification/i }).first().click();
+    await page
+      .getByRole("button", { name: /Start Ownership Verification/i })
+      .first()
+      .click();
     await expect(page.getByText(/Private Ownership Verification/i).first()).toBeVisible();
     await page
       .getByPlaceholder(/Enter your private verification answer/i)
@@ -108,11 +111,17 @@ test.describe("RETRACE End-to-End Browser Journey", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto("/staff/verification");
-    await page.getByRole("button", { name: /Approve Recovery/i }).first().click();
+    await page
+      .getByRole("button", { name: /Approve Recovery/i })
+      .first()
+      .click();
     await expect(page.getByText(/Recovery authorised/i)).toBeVisible();
 
     await page.goto("/staff/recovery");
-    await page.getByRole("button", { name: /Confirm Handover & Close Case/i }).first().click();
+    await page
+      .getByRole("button", { name: /Confirm Handover & Close Case/i })
+      .first()
+      .click();
     await expect(page.getByText(/Handover confirmed/i)).toBeVisible();
   });
 
@@ -170,5 +179,64 @@ test.describe("RETRACE End-to-End Browser Journey", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/trail-map");
     await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+  });
+
+  test("Public /demo interactive sandbox, auth boundaries, and responsive 360px-1440px layouts", async ({
+    page,
+    request,
+  }) => {
+    // 1. Unauthorized API boundary verification
+    const unauthLost = await request.get("/api/v1/reports/lost");
+    expect(unauthLost.status()).toBe(401);
+    const unauthAdmin = await request.get("/api/v1/admin/users");
+    expect(unauthAdmin.status()).toBe(401);
+
+    // 2. Protected route enforcement when unauthenticated
+    await page.goto("/sign-in");
+    const isSupabaseMode = await page
+      .getByText(/Supabase Authentication Active/i)
+      .isVisible()
+      .catch(() => false);
+    if (isSupabaseMode) {
+      await page.goto("/dashboard");
+      await expect(page).toHaveURL(/\/sign-in/);
+    }
+
+    // 3. Public AI Evaluator Demo Sandbox (/demo) across all 5 tabs
+    await page.goto("/demo");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/DEMO/i).first()).toBeVisible();
+
+    await page.getByRole("tab", { name: "Matching & Decoys" }).click();
+    await expect(page.getByText(/Rejected/i).first()).toBeVisible();
+
+    await page.getByRole("tab", { name: "Camera Trail Map" }).click();
+    await expect(page.locator(".leaflet-container")).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole("tab", { name: "6 Agents & Recovery" }).click();
+    await expect(page.getByText(/AGENT_1_INTAKE|Intake Agent/i).first()).toBeVisible();
+
+    await page.getByRole("tab", { name: "Evaluator Guide" }).click();
+    await page.getByRole("tab", { name: "Dashboard & Sandbox" }).click();
+    await page.getByRole("button", { name: /Reset Demo Sandbox/i }).click();
+
+    // 4. Responsive horizontal-overflow checks across 360px, 390px, 768px, 1024px, 1440px
+    const viewports = [
+      { width: 360, height: 800 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ];
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      for (const route of ["/", "/sign-in", "/demo", "/how-it-works"]) {
+        await page.goto(route);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        );
+        expect(overflow, `Horizontal overflow on ${route} at ${vp.width}px`).toBeLessThanOrEqual(2);
+      }
+    }
   });
 });
