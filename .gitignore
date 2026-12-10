@@ -39,3 +39,6 @@ ui-debug.log
 migration-backup/
 .vercel/
 *.tsbuildinfo
+
+.vercel
+.env*
