@@ -331,7 +331,9 @@ export function mapSightingRow(
     candidateObjectPath: row.candidate_object_path ?? "",
     similarityScore: row.similarity_score,
     similarityEvidence: (row.similarity_evidence as string[]) ?? [],
-    reviewStatus: row.review_status as SightingRecord["reviewStatus"],
+    reviewStatus: (row.review_status === "REJECTED"
+      ? "DISMISSED"
+      : row.review_status) as SightingRecord["reviewStatus"],
     syntheticDemo: row.synthetic_demo,
   };
 }

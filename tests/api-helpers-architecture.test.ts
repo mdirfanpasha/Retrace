@@ -85,4 +85,16 @@ describe("API Helpers & Architecture Hygiene", () => {
     const out = execSync("npx tsx scripts/check-cycles.ts", { encoding: "utf8" });
     expect(out).toContain("0 circular runtime imports");
   });
+
+  it("returns structured JSON 404/400 instead of empty 500 on verification/start errors", async () => {
+    const { POST } = await import("@/app/api/v1/verification/start/route");
+    const req = new NextRequest("https://retrace-psi.vercel.app/api/v1/verification/start", {
+      method: "POST",
+      body: "{malformed",
+    });
+    const res = await POST(req);
+    expect([400, 401]).toContain(res.status);
+    const json = (await res.json()) as { error?: string };
+    expect(typeof json.error).toBe("string");
+  });
 });

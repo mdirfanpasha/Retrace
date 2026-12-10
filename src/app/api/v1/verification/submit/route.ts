@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
 import { evaluateOwnershipAnswers } from "@/lib/agents/orchestrator";
+import { handleApiError, parseValidatedJson } from "@/lib/server/api-helpers";
 import { checkRateLimit } from "@/lib/server/rate-limit";
+import { SupabasePersistenceError } from "@/lib/server/errors";
 import { submitVerificationSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: NextRequest) {
@@ -16,13 +18,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const body = await req.json();
-  const parsed = submitVerificationSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid verification answers payload." }, { status: 400 });
-  }
-
   try {
+    const parsed = await parseValidatedJson(req, submitVerificationSchema);
+    if ("response" in parsed) return parsed.response;
+
     const updated = await evaluateOwnershipAnswers({
       verificationId: parsed.data.verificationId,
       claimantId: auth.actor.uid,
@@ -30,6 +29,9 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ verification: updated });
   } catch (err) {
+    if (err instanceof SupabasePersistenceError) {
+      return handleApiError(err, "verification:submit:POST", "Verification evaluation failed.");
+    }
     const msg = err instanceof Error ? err.message : "Verification evaluation failed.";
     const status = msg.includes("Forbidden") ? 403 : msg.includes("not found") ? 404 : 400;
     return NextResponse.json({ error: msg }, { status });

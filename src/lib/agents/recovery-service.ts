@@ -106,7 +106,7 @@ export async function approveOrRejectRecovery(params: {
     status: "VERIFIED",
     workflowStage: "RECOVERY_AUTHORIZED",
     assignedStaffId: params.staffId,
-    recoveryStatus: params.scheduledCollectionTime ? "SCHEDULED" : "APPROVED",
+    recoveryStatus: "APPROVED",
     updatedAt: now,
   });
 
@@ -196,7 +196,7 @@ export async function confirmRecoveryHandover(params: {
       ...caseRecord,
       status: "RECOVERED",
       workflowStage: "HANDOVER_COMPLETED",
-      recoveryStatus: "CLOSED",
+      recoveryStatus: "COMPLETED",
       updatedAt: now,
     });
 

@@ -125,6 +125,16 @@ export default function InvestigationDetailPage() {
     await queryClient.invalidateQueries({ queryKey: ["investigation", id] });
   }
 
+  async function readJsonSafe<T>(res: Response): Promise<T & { error?: string }> {
+    const raw = await res.text();
+    if (!raw.trim()) return {} as T & { error?: string };
+    try {
+      return JSON.parse(raw) as T & { error?: string };
+    } catch {
+      return {} as T & { error?: string };
+    }
+  }
+
   async function handleSaveCorrection(e: React.FormEvent) {
     e.preventDefault();
     if (!data?.lostReport) return;
@@ -146,7 +156,8 @@ export default function InvestigationDetailPage() {
             .filter(Boolean),
         }),
       });
-      if (!res.ok) throw new Error("Failed to save attribute correction");
+      const json = await readJsonSafe<Record<string, unknown>>(res);
+      if (!res.ok) throw new Error(json.error || "Failed to save attribute correction");
       setActionMsg("Extracted attributes updated and matching pipeline re-evaluated.");
       await refresh();
     } catch (err) {
@@ -167,7 +178,7 @@ export default function InvestigationDetailPage() {
         headers: { "Content-Type": "application/json", ...headers },
         body: JSON.stringify({ caseId: id, cameraIds }),
       });
-      const json = (await res.json()) as { message?: string; error?: string };
+      const json = await readJsonSafe<{ message?: string }>(res);
       if (!res.ok) throw new Error(json.error || "Investigation run failed");
       setActionMsg(json.message || "Investigation updated.");
       await refresh();
@@ -189,8 +200,8 @@ export default function InvestigationDetailPage() {
         headers: { "Content-Type": "application/json", ...headers },
         body: JSON.stringify({ caseId: id, matchId }),
       });
-      const json = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(json.error || "Failed to start verification");
+      const json = await readJsonSafe<Record<string, unknown>>(res);
+      if (!res.ok) throw new Error(json.error || `Failed to start verification (${res.status})`);
       setActionMsg("Private ownership verification challenge generated.");
       await refresh();
     } catch (err) {
@@ -211,8 +222,8 @@ export default function InvestigationDetailPage() {
         headers: { "Content-Type": "application/json", ...headers },
         body: JSON.stringify({ verificationId, answers }),
       });
-      const json = (await res.json()) as { verification?: VerificationSession; error?: string };
-      if (!res.ok) throw new Error(json.error || "Failed to submit verification");
+      const json = await readJsonSafe<{ verification?: VerificationSession }>(res);
+      if (!res.ok) throw new Error(json.error || `Failed to submit verification (${res.status})`);
       setActionMsg(`Verification evaluated: ${json.verification?.status}`);
       await refresh();
     } catch (err) {

@@ -644,7 +644,14 @@ export class RetraceRepository {
         assigned_staff_id: c.assignedStaffId ?? null,
         status: c.status,
         workflow_stage: c.workflowStage,
-        recovery_status: c.recoveryStatus,
+        recovery_status:
+          c.recoveryStatus === "APPROVED" || c.recoveryStatus === "SCHEDULED"
+            ? "APPROVED"
+            : c.recoveryStatus === "HANDED_OVER" ||
+                c.recoveryStatus === "COMPLETED" ||
+                c.recoveryStatus === "CLOSED"
+              ? "COMPLETED"
+              : "NOT_STARTED",
       },
       { onConflict: "case_code" }
     );
@@ -1010,7 +1017,7 @@ export class RetraceRepository {
         candidate_object_path: sighting.candidateObjectPath,
         similarity_score: sighting.similarityScore,
         similarity_evidence: toJson(sighting.similarityEvidence),
-        review_status: sighting.reviewStatus,
+        review_status: sighting.reviewStatus === "DISMISSED" ? "REJECTED" : sighting.reviewStatus,
         synthetic_demo: Boolean(sighting.syntheticDemo),
       },
       { onConflict: "sighting_code" }

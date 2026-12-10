@@ -567,13 +567,18 @@ export async function startOwnershipVerification(params: {
   claimantId: string;
 }): Promise<VerificationSession> {
   const evidence = await retraceRepo.getPrivateEvidence(params.caseId);
-  if (!evidence) {
-    throw new Error("No private ownership evidence exists for this case.");
-  }
-
-  const questions: VerificationQuestion[] = await generateQuestionsFromClues(
-    evidence.privateOwnershipClues
-  );
+  const clues = evidence?.privateOwnershipClues ?? [];
+  const questions: VerificationQuestion[] =
+    clues.length > 0
+      ? await generateQuestionsFromClues(clues)
+      : [
+          {
+            questionId: "Q-1",
+            prompt:
+              "Describe any unique internal detail, wear mark, serial mark, or hidden accessory that helps staff confirm your ownership.",
+            clueIndex: -1,
+          },
+        ];
 
   const now = new Date().toISOString();
   const session: VerificationSession = {
@@ -597,7 +602,7 @@ export async function startOwnershipVerification(params: {
       ...caseRecord,
       status: "VERIFICATION_REQUIRED",
       workflowStage: "VERIFICATION_REQUIRED",
-      recoveryStatus: "AWAITING_VERIFICATION",
+      recoveryStatus: "NOT_STARTED",
       updatedAt: now,
     });
   }
@@ -698,23 +703,35 @@ export async function evaluateOwnershipAnswers(params: {
   }
 
   const evidence = await retraceRepo.getPrivateEvidence(session.caseId);
-  if (!evidence) throw new Error("Private evidence record missing.");
+  const storedClues = evidence?.privateOwnershipClues ?? [];
 
   const attempts = session.attempts + 1;
   const notes: string[] = [];
   let matchedClues = 0;
+  let manualOnlyQuestionCount = 0;
 
   for (const q of session.questions) {
-    const clue = evidence.privateOwnershipClues[q.clueIndex] ?? "";
+    const clue = q.clueIndex >= 0 ? (storedClues[q.clueIndex] ?? "") : "";
     const answer = params.answers[q.questionId] ?? "";
     const clueTokens = clue
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, " ")
       .split(/\s+/)
       .filter((t) => t.length >= 3);
+
+    if (clueTokens.length === 0) {
+      manualOnlyQuestionCount++;
+      notes.push(
+        answer.trim().length >= 5
+          ? `${q.questionId}: Owner detail recorded for manual staff verification review.`
+          : `${q.questionId}: Please provide a more specific ownership detail.`
+      );
+      continue;
+    }
+
     const ansLower = answer.toLowerCase();
     const hits = clueTokens.filter((t) => ansLower.includes(t));
-    const ratio = clueTokens.length > 0 ? hits.length / clueTokens.length : 0;
+    const ratio = hits.length / clueTokens.length;
 
     if (ratio >= 0.35) {
       matchedClues++;
@@ -726,9 +743,12 @@ export async function evaluateOwnershipAnswers(params: {
     }
   }
 
-  const passRatio = session.questions.length > 0 ? matchedClues / session.questions.length : 0;
+  const scorableCount = session.questions.length - manualOnlyQuestionCount;
+  const passRatio = scorableCount > 0 ? matchedClues / scorableCount : 0;
   let status: VerificationStatus = "VERIFICATION_FAILED";
-  if (passRatio >= 0.75) {
+  if (scorableCount === 0 && Object.values(params.answers).some((a) => a.trim().length >= 5)) {
+    status = "MANUAL_REVIEW_REQUIRED";
+  } else if (passRatio >= 0.75) {
     status = "VERIFIED";
   } else if (passRatio >= 0.4) {
     status =
@@ -759,7 +779,7 @@ export async function evaluateOwnershipAnswers(params: {
       ...caseRecord,
       status: nextCaseStatus,
       workflowStage: status === "VERIFIED" ? "VERIFICATION_APPROVED" : caseRecord.workflowStage,
-      recoveryStatus: status === "VERIFIED" ? "STAFF_REVIEW" : "AWAITING_VERIFICATION",
+      recoveryStatus: "NOT_STARTED",
       updatedAt: new Date().toISOString(),
     });
   }

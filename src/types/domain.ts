@@ -281,6 +281,7 @@ export interface CaseRecord {
     | "APPROVED"
     | "SCHEDULED"
     | "HANDED_OVER"
+    | "COMPLETED"
     | "CLOSED";
   createdAt: string;
   updatedAt: string;
