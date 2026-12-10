@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Python
+services/video-worker/.venv/
+services/video-worker/__pycache__/
+services/video-worker/.pytest_cache/
+**/__pycache__/
+*.pyc
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Local uploads / runtime scratch
+.retrace-local/
+migration-backup/
+.vercel/
+*.tsbuildinfo

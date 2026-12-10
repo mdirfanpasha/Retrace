@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+:root {
+  --background-start: #b8dcd5;
+  --background-middle: #ddefea;
+  --background-end: #daddf0;
+
+  --surface-main: rgba(255, 255, 255, 0.56);
+  --surface-card: rgba(255, 255, 255, 0.76);
+  --surface-sidebar: rgba(221, 240, 234, 0.72);
+
+  --primary: #168b8d;
+  --primary-dark: #087578;
+  --primary-light: #d4eeea;
+
+  --heading: #213d37;
+  --text-primary: #334b46;
+  --text-secondary: #657c76;
+
+  --border-subtle: rgba(255, 255, 255, 0.78);
+}
+
+@theme {
+  --color-bg-start: #b8dcd5;
+  --color-bg-mid: #ddefea;
+  --color-bg-end: #daddf0;
+
+  --color-teal: #168b8d;
+  --color-teal-dark: #087578;
+  --color-teal-light: #d4eeea;
+
+  --color-heading: #213d37;
+  --color-text-main: #334b46;
+  --color-text-secondary: #657c76;
+
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background: linear-gradient(125deg, #b8dcd5 0%, #ddefea 48%, #daddf0 100%);
+    background-attachment: fixed;
+    color: #334b46;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(125deg, #b8dcd5 0%, #ddefea 48%, #daddf0 100%);
+    background-attachment: fixed;
+    color: #334b46;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    color: #213d37;
+    letter-spacing: -0.02em;
+  }
+
+  /* WCAG 2.2 AA accessible visible focus indicator */
+  :focus-visible {
+    outline: 2px solid #087578;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.retrace-glass-shell {
+  background: var(--surface-main);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 24px 64px -16px rgba(33, 61, 55, 0.14),
+    0 8px 24px -8px rgba(22, 139, 141, 0.08);
+}
+
+.retrace-glass-card {
+  background: var(--surface-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 10px 30px -10px rgba(33, 61, 55, 0.08),
+    0 2px 8px -2px rgba(33, 61, 55, 0.04);
+}
+
+.retrace-sidebar-surface {
+  background: var(--surface-sidebar);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Harmonized Mint/Aqua Light Styling for Leaflet + OpenStreetMap */
+.retrace-leaflet-container {
+  background: #e3f2ee !important;
+  font-family: var(--font-sans) !important;
+}
+
+.retrace-leaflet-tiles {
+  filter: saturate(88%) contrast(97%) brightness(102%);
+}
+
+.retrace-leaflet-container .leaflet-popup-content-wrapper,
+.retrace-leaflet-container .leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #334b46 !important;
+  border: 1px solid rgba(22, 139, 141, 0.25);
+  border-radius: 14px !important;
+  box-shadow: 0 12px 28px rgba(33, 61, 55, 0.16);
+}
+
+.retrace-leaflet-container .leaflet-popup-close-button {
+  color: #657c76 !important;
+}
+
+.retrace-leaflet-container .leaflet-popup-close-button:hover {
+  color: #087578 !important;
+}
+
+.retrace-leaflet-container .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #334b46 !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-top-left-radius: 8px;
+}
+
+.retrace-leaflet-container .leaflet-control-attribution a {
+  color: #087578 !important;
+  font-weight: 600;
+}
+
+.retrace-div-icon {
+  background: transparent !important;
+  border: none !important;
+}

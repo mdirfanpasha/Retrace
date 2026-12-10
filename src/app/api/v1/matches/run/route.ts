@@ -1,0 +1,113 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { requireAuth } from "@/lib/server/auth";
+import { ensureNovaCampusSeeded } from "@/lib/server/demo-seed";
+import { runMatchingForFoundReport, runMatchingForLostReport } from "@/lib/agents/orchestrator";
+import { DEFAULT_MATCHING_WEIGHTS } from "@/lib/constants/categories";
+import { retraceRepo, SupabasePersistenceError } from "@/lib/server/repository";
+import { runMatchSchema } from "@/lib/validation/schemas";
+
+export async function GET(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
+  try {
+    await ensureNovaCampusSeeded();
+  const [allMatches, allCases, allLost, allFound] = await Promise.all([
+    retraceRepo.listMatches(200),
+    retraceRepo.listCases(200),
+    retraceRepo.listLostReports(100),
+    retraceRepo.listFoundReports(100),
+  ]);
+
+  const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
+  const ownedCaseIds = new Set(
+    allCases.filter((c) => c.ownerId === auth.actor.uid).map((c) => c.caseId)
+  );
+
+  const visibleMatches = isStaff
+    ? allMatches
+    : allMatches.filter((m) => ownedCaseIds.has(m.caseId));
+
+  const lostMap = new Map(allLost.map((l) => [l.reportId, l]));
+  const foundMap = new Map(allFound.map((f) => [f.reportId, f]));
+
+  const enriched = visibleMatches.map((m) => {
+    const lost = lostMap.get(m.lostReportId);
+    const found = foundMap.get(m.foundReportId);
+    return {
+      ...m,
+      lostSummary: lost
+        ? {
+            itemName: lost.publicAttributes.itemName,
+            category: lost.category,
+            primaryColor: lost.publicAttributes.primaryColor,
+            secondaryColor: lost.publicAttributes.secondaryColor,
+            lastSeenLabel: lost.lastSeenLocation.label,
+            lastSeenTimestamp: lost.lastSeenTimestamp,
+            thumbnailUrl: lost.thumbnailUrl,
+          }
+        : null,
+      foundSummary: found
+        ? {
+            itemName: found.publicAttributes.itemName,
+            category: found.category,
+            primaryColor: found.publicAttributes.primaryColor,
+            secondaryColor: found.publicAttributes.secondaryColor,
+            distinctiveFeatures: found.publicAttributes.distinctiveFeatures,
+            foundLocationLabel: found.foundLocation.label,
+            foundTimestamp: found.foundTimestamp,
+            thumbnailUrl: found.thumbnailUrl,
+          }
+        : null,
+    };
+  });
+
+    return NextResponse.json({
+      matches: enriched,
+      weights: DEFAULT_MATCHING_WEIGHTS,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load matches." },
+      { status: err instanceof SupabasePersistenceError ? 503 : 500 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if ("response" in auth) return auth.response;
+
+  const body = await req.json();
+  const parsed = runMatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid match request." }, { status: 400 });
+  }
+
+  const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
+
+  if (parsed.data.lostReportId) {
+    const lost = await retraceRepo.getLostReport(parsed.data.lostReportId);
+    if (!lost) return NextResponse.json({ error: "Lost report not found." }, { status: 404 });
+    if (lost.ownerId !== auth.actor.uid && !isStaff) {
+      return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    }
+    const matches = await runMatchingForLostReport(lost, undefined, parsed.data.weights);
+    return NextResponse.json({ matches });
+  }
+
+  if (parsed.data.foundReportId) {
+    const found = await retraceRepo.getFoundReport(parsed.data.foundReportId);
+    if (!found) return NextResponse.json({ error: "Found report not found." }, { status: 404 });
+    if (found.finderId !== auth.actor.uid && !isStaff) {
+      return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    }
+    const matches = await runMatchingForFoundReport(found, parsed.data.weights);
+    return NextResponse.json({ matches });
+  }
+
+  return NextResponse.json(
+    { error: "Provide lostReportId or foundReportId." },
+    { status: 400 }
+  );
+}
