@@ -3,6 +3,10 @@
 **"Every lost object has a trail. Find it."**  
 *From lost reports to visual intelligence to verified recovery.*
 
+- **Live Production App:** https://retrace-psi.vercel.app
+- **Health Endpoint:** https://retrace-psi.vercel.app/api/v1/health
+- **GitHub Repository:** https://github.com/mdirfanpasha/Retrace
+
 RETRACE is a full-stack multimodal Lost & Found intelligence platform designed for educational campuses, transit hubs, and large public events. It unifies lost-item and found-item reports, extracts structured visual fingerprints via Gemini, computes deterministic multimodal match rankings with explicit contradiction penalties, reconstructs plausible trails from authorised prerecorded camera footage, enforces private ownership verification, and coordinates staff-approved recovery handovers.
 
 ---
