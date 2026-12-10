@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.retrace-local/
+migration-backup/
+node_modules/
+.next/
+services/video-worker/.venv/
+test-results/
+playwright-report/
