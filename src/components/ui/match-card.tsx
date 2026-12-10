@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Image as ImageIcon, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Image as ImageIcon,
+  Sparkles,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -178,9 +184,18 @@ export function MatchCard({
             {[
               { label: "Rank Score", val: `${match.rankingScore}/100` },
               { label: "Image", val: `${Math.round(match.signals.imageSimilarity * 100)}%` },
-              { label: "Attributes", val: `${Math.round(match.signals.attributeAgreement * 100)}%` },
-              { label: "Description", val: `${Math.round(match.signals.descriptionSimilarity * 100)}%` },
-              { label: "Location", val: `${Math.round(match.signals.locationCompatibility * 100)}%` },
+              {
+                label: "Attributes",
+                val: `${Math.round(match.signals.attributeAgreement * 100)}%`,
+              },
+              {
+                label: "Description",
+                val: `${Math.round(match.signals.descriptionSimilarity * 100)}%`,
+              },
+              {
+                label: "Location",
+                val: `${Math.round(match.signals.locationCompatibility * 100)}%`,
+              },
               { label: "Time", val: `${Math.round(match.signals.timeCompatibility * 100)}%` },
             ].map((s) => (
               <div key={s.label} className="rounded-xl bg-white/70 px-2.5 py-2">

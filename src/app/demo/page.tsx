@@ -46,7 +46,9 @@ export default function PublicDemoPage() {
   const [notice, setNotice] = React.useState<string | null>(null);
 
   // Interactive sandbox form state
-  const [sandboxType, setSandboxType] = React.useState<"create_lost" | "create_found">("create_lost");
+  const [sandboxType, setSandboxType] = React.useState<"create_lost" | "create_found">(
+    "create_lost"
+  );
   const [itemName, setItemName] = React.useState("Blue Water Bottle");
   const [category, setCategory] = React.useState<string>("Other accessories");
   const [primaryColor, setPrimaryColor] = React.useState("blue");
@@ -179,7 +181,12 @@ export default function PublicDemoPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button variant="secondary" size="sm" onClick={() => void handleReset()} disabled={busy}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleReset()}
+                disabled={busy}
+              >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reset Demo Sandbox
               </Button>
@@ -470,7 +477,10 @@ export default function PublicDemoPage() {
               {/* TAB 2: MATCHING & DECOYS */}
               {tab === "matching" && (
                 <div className="space-y-4">
-                  <Alert tone="info" title="Deterministic Candidate Ranking (Weights Are Not Probabilities)">
+                  <Alert
+                    tone="info"
+                    title="Deterministic Candidate Ranking (Weights Are Not Probabilities)"
+                  >
                     Weights: Image similarity 35%, Visual &amp; description 25%, Location 20%,
                     Timestamp 10%, Distinctive features 10% — minus contradiction penalties.
                   </Alert>
@@ -553,7 +563,9 @@ export default function PublicDemoPage() {
                                 Contradictions &amp; Penalties
                               </p>
                               {m.contradictions.length === 0 ? (
-                                <p className="text-amber-800">No contradictory attributes detected.</p>
+                                <p className="text-amber-800">
+                                  No contradictory attributes detected.
+                                </p>
                               ) : (
                                 <ul className="list-disc pl-4 text-amber-900 space-y-0.5">
                                   {m.contradictions.map((c) => (
@@ -574,14 +586,11 @@ export default function PublicDemoPage() {
               {tab === "trail" && (
                 <div className="space-y-4">
                   <Alert tone="info" title="Synthetic Nova Campus Trail (No Live CCTV)">
-                    Displaying 5 synthetic Nova Campus cameras (`CAM-NOVA-A`..`E`) and 4
-                    timestamped candidate sightings (`syntheticDemo: true`) on OpenStreetMap.
+                    Displaying 5 synthetic Nova Campus cameras (`CAM-NOVA-A`..`E`) and 4 timestamped
+                    candidate sightings (`syntheticDemo: true`) on OpenStreetMap.
                   </Alert>
 
-                  <CampusMap
-                    markers={mapData.markers}
-                    trailSegments={mapData.trailSegments}
-                  />
+                  <CampusMap markers={mapData.markers} trailSegments={mapData.trailSegments} />
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     {snapshot.sightings.map((s) => (
@@ -594,7 +603,9 @@ export default function PublicDemoPage() {
                             <Badge variant="violet">SYNTHETIC DEMO</Badge>
                           </div>
                           <p className="font-semibold text-[#213D37]">{s.cameraName}</p>
-                          <p className="text-[#546D67]">{s.similarityEvidence[0] ?? "Synthetic sighting"}</p>
+                          <p className="text-[#546D67]">
+                            {s.similarityEvidence[0] ?? "Synthetic sighting"}
+                          </p>
                           <p className="text-[#657C76]">
                             Timestamp: {formatTimestamp(s.observedAt)} · Review: {s.reviewStatus}
                           </p>
@@ -646,8 +657,7 @@ export default function PublicDemoPage() {
                         </p>
                         <p>
                           Question: &ldquo;Describe one small item or sticker kept inside the front
-                          zippered pouch.&rdquo; (Demo hint: try{" "}
-                          <code>yellow smiley sticker</code>)
+                          zippered pouch.&rdquo; (Demo hint: try <code>yellow smiley sticker</code>)
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <Input
@@ -762,8 +772,8 @@ export default function PublicDemoPage() {
                           Architecture &amp; Verification Documentation
                         </p>
                         <p className="text-[#546D67]">
-                          All records in `/demo` are clearly labelled `DEMO DATA` / `SYNTHETIC DEMO`.
-                          Live Supabase persistence requires signing in via `/sign-in`.
+                          All records in `/demo` are clearly labelled `DEMO DATA` / `SYNTHETIC
+                          DEMO`. Live Supabase persistence requires signing in via `/sign-in`.
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2">

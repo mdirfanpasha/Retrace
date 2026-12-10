@@ -130,18 +130,14 @@ export function buildInvestigationMapData(params: {
   // Build polylines ONLY across plausible trail segments (never across rejected transitions)
   const trailSegments: TrailSegmentVisual[] = [];
   for (const trail of trails) {
-    const validNodes = trail.sightings.filter((s) =>
-      hasValidCoordinates(s.latitude, s.longitude)
-    );
+    const validNodes = trail.sightings.filter((s) => hasValidCoordinates(s.latitude, s.longitude));
     for (let i = 0; i < validNodes.length - 1; i++) {
       const from = validNodes[i]!;
       const to = validNodes[i + 1]!;
       const bothReviewed =
-        from.reviewStatus === "CONFIRMED_CANDIDATE" &&
-        to.reviewStatus === "CONFIRMED_CANDIDATE";
+        from.reviewStatus === "CONFIRMED_CANDIDATE" && to.reviewStatus === "CONFIRMED_CANDIDATE";
       const anyConfirmed =
-        from.reviewStatus === "CONFIRMED_CANDIDATE" ||
-        to.reviewStatus === "CONFIRMED_CANDIDATE";
+        from.reviewStatus === "CONFIRMED_CANDIDATE" || to.reviewStatus === "CONFIRMED_CANDIDATE";
 
       trailSegments.push({
         id: `${trail.trailId}-${from.sightingId}-${to.sightingId}`,

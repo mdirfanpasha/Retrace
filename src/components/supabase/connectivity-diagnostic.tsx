@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Activity, AlertTriangle, CheckCircle2, Database, HardDrive, RefreshCw } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  HardDrive,
+  RefreshCw,
+} from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -86,10 +93,7 @@ export function SupabaseConnectivityDiagnostic() {
           detail: updErr ? updErr.message : `Updated updated_at=${now}`,
         });
 
-        const { error: lostErr } = await supabase
-          .from("lost_reports")
-          .select("id")
-          .limit(1);
+        const { error: lostErr } = await supabase.from("lost_reports").select("id").limit(1);
 
         steps.push({
           step: "4. Query public.lost_reports under RLS",
@@ -128,7 +132,8 @@ export function SupabaseConnectivityDiagnostic() {
           </CardTitle>
           <CardDescription>
             Verifies Supabase Auth session/claims, reads &amp; updates <code>public.profiles</code>,
-            queries PostgreSQL under RLS, and tests private <code>item-images</code> Storage uploads.
+            queries PostgreSQL under RLS, and tests private <code>item-images</code> Storage
+            uploads.
           </CardDescription>
         </div>
 
@@ -137,7 +142,10 @@ export function SupabaseConnectivityDiagnostic() {
           disabled={running || authMode !== "supabase"}
           onClick={() => void runChecks()}
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${running ? "animate-spin" : ""}`} aria-hidden="true" />
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${running ? "animate-spin" : ""}`}
+            aria-hidden="true"
+          />
           {running ? "Testing Supabase…" : "Run Supabase Diagnostic"}
         </Button>
       </CardHeader>

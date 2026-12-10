@@ -7,19 +7,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-[#0F7B7D] text-white hover:bg-[#087578] shadow-sm shadow-[#168B8D]/25",
+        default: "bg-[#0F7B7D] text-white hover:bg-[#087578] shadow-sm shadow-[#168B8D]/25",
         secondary:
           "bg-white/85 text-[#213D37] border border-white/90 hover:bg-white shadow-sm shadow-[#213D37]/5",
-        violet:
-          "bg-[#6D5BD0] text-white hover:bg-[#5B48C0] shadow-sm shadow-[#6D5BD0]/20",
+        violet: "bg-[#6D5BD0] text-white hover:bg-[#5B48C0] shadow-sm shadow-[#6D5BD0]/20",
         outline:
           "border border-[#168B8D]/30 bg-white/50 text-[#087578] hover:bg-[#D4EEEA]/70 hover:border-[#168B8D]/50",
         ghost: "text-[#4D655F] hover:bg-[#D4EEEA]/60 hover:text-[#213D37]",
-        danger:
-          "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100",
-        success:
-          "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100",
+        danger: "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100",
+        success: "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -36,8 +32,7 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, type = "button", ...props }, ref) => {

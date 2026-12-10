@@ -7,11 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
-import {
-  MAP_CONFIG,
-  NOVA_CAMPUS_COORDINATE_PRESETS,
-  hasValidCoordinates,
-} from "@/lib/maps/config";
+import { MAP_CONFIG, NOVA_CAMPUS_COORDINATE_PRESETS, hasValidCoordinates } from "@/lib/maps/config";
 import { MARKER_STYLE_META, type MapEntityKind, type MapMarkerNode } from "@/lib/maps/markers";
 import type { TrailSegmentVisual } from "@/components/maps/leaflet-campus-map";
 import { formatTimestamp, haversineDistanceMeters } from "@/lib/utils";
@@ -161,19 +157,19 @@ export function CampusMap({
 
         <div className="flex flex-wrap items-center gap-2">
           {presentKinds.includes("camera") && (
-          <Button
-            variant={showCoverageZones ? "secondary" : "outline"}
-            size="sm"
-            onClick={() => setShowCoverageZones((v) => !v)}
-            aria-pressed={showCoverageZones}
-          >
-            {showCoverageZones ? (
-              <Eye className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-            ) : (
-              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            Coverage Zones
-          </Button>
+            <Button
+              variant={showCoverageZones ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setShowCoverageZones((v) => !v)}
+              aria-pressed={showCoverageZones}
+            >
+              {showCoverageZones ? (
+                <Eye className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              ) : (
+                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Coverage Zones
+            </Button>
           )}
 
           {effectiveSegments.length > 0 && (
@@ -197,7 +193,9 @@ export function CampusMap({
             size="sm"
             onClick={() => setViewMode((v) => (v === "map" ? "list" : "map"))}
             aria-label={
-              viewMode === "map" ? "Switch to accessible list view" : "Switch to interactive map view"
+              viewMode === "map"
+                ? "Switch to accessible list view"
+                : "Switch to interactive map view"
             }
           >
             {viewMode === "map" ? (
@@ -259,9 +257,7 @@ export function CampusMap({
               key={loc.label}
               variant="secondary"
               size="sm"
-              onClick={() =>
-                onSelectLocation({ latitude: loc.latitude, longitude: loc.longitude })
-              }
+              onClick={() => onSelectLocation({ latitude: loc.latitude, longitude: loc.longitude })}
             >
               {loc.label}
             </Button>
@@ -277,7 +273,9 @@ export function CampusMap({
           aria-label="Accessible location and sighting list"
         >
           {filteredMarkers.length === 0 ? (
-            <p className="p-4 text-sm text-[#546D67]">No stored locations match the active filter.</p>
+            <p className="p-4 text-sm text-[#546D67]">
+              No stored locations match the active filter.
+            </p>
           ) : (
             filteredMarkers.map((m, idx) => {
               const meta = MARKER_STYLE_META[m.kind];
@@ -318,7 +316,9 @@ export function CampusMap({
                   </div>
                   <div className="text-right text-xs text-[#546D67]">
                     {m.timestamp && <p>{formatTimestamp(m.timestamp)}</p>}
-                    {dist !== null && <p className="font-medium text-[#087578]">{dist}m from previous node</p>}
+                    {dist !== null && (
+                      <p className="font-medium text-[#087578]">{dist}m from previous node</p>
+                    )}
                   </div>
                 </button>
               );

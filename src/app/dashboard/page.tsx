@@ -88,8 +88,7 @@ export default function DashboardPage() {
   }, [authMode, user?.uid, refetch]);
 
   const activeCount = data?.activeReportsCount ?? data?.lostCount ?? 0;
-  const possibleMatchCount =
-    data?.matches.filter((m) => m.status !== "REJECTED").length ?? 0;
+  const possibleMatchCount = data?.matches.filter((m) => m.status !== "REJECTED").length ?? 0;
   const recoveredCount = data?.recoveredCount ?? 0;
 
   return (
@@ -99,7 +98,9 @@ export default function DashboardPage() {
           <Alert tone="danger" title="Dashboard Sync">
             <div className="flex items-center justify-between gap-3">
               <span>
-                {error instanceof Error ? error.message : "Could not load your latest reports right now."}
+                {error instanceof Error
+                  ? error.message
+                  : "Could not load your latest reports right now."}
               </span>
               <Button variant="secondary" size="sm" onClick={() => void refetch()}>
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -111,8 +112,8 @@ export default function DashboardPage() {
 
         {authMode === "supabase" && data?.adminPrivilegesActive === false && (
           <Alert tone="warning" title="Supabase RLS Mode Active (Secret Key Unconfigured)">
-            Your profile and personal lost/found reports persist directly in Supabase PostgreSQL
-            and Storage under Row Level Security. Server-privileged cross-user matching and staff
+            Your profile and personal lost/found reports persist directly in Supabase PostgreSQL and
+            Storage under Row Level Security. Server-privileged cross-user matching and staff
             approval require <code>SUPABASE_SECRET_KEY</code>.{" "}
             <Link href="/settings" className="font-semibold underline">
               Run Supabase Connectivity Check →
@@ -394,11 +395,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Clean 3D-style Object & Trail SVG Illustration */}
-            <svg
-              viewBox="0 0 180 120"
-              className="h-28 w-44 shrink-0 opacity-95"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 180 120" className="h-28 w-44 shrink-0 opacity-95" aria-hidden="true">
               <defs>
                 <linearGradient id="bagGrad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />

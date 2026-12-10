@@ -68,7 +68,9 @@ export default function AdminUsersPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge
-                    variant={u.role === "ADMIN" ? "violet" : u.role === "STAFF" ? "cyan" : "neutral"}
+                    variant={
+                      u.role === "ADMIN" ? "violet" : u.role === "STAFF" ? "cyan" : "neutral"
+                    }
                   >
                     {u.role}
                   </Badge>

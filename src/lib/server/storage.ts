@@ -38,12 +38,7 @@ export function verifyImageMagicBytes(buffer: Buffer, declaredMime: string): boo
     return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   }
   if (declaredMime === "image/png") {
-    return (
-      buffer[0] === 0x89 &&
-      buffer[1] === 0x50 &&
-      buffer[2] === 0x4e &&
-      buffer[3] === 0x47
-    );
+    return buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
   }
   if (declaredMime === "image/webp") {
     return (
@@ -99,11 +94,14 @@ export async function processAndStoreReportImage(
   }
 
   const sha256 = crypto.createHash("sha256").update(rawBuffer).digest("hex");
-  const safeExt = declaredMime === "image/png" ? "png" : declaredMime === "image/webp" ? "webp" : "jpg";
+  const safeExt =
+    declaredMime === "image/png" ? "png" : declaredMime === "image/webp" ? "webp" : "jpg";
   const uniqueId = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
   const sanitizedBase =
-    path.basename(fileName, path.extname(fileName)).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 32) ||
-    "item";
+    path
+      .basename(fileName, path.extname(fileName))
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 32) || "item";
 
   const optimizedBuffer = await sharp(rawBuffer)
     .rotate()
@@ -222,7 +220,10 @@ export async function storeAuthorisedFootage(
   }
 
   const sha256 = crypto.createHash("sha256").update(rawBuffer).digest("hex");
-  const sanitized = path.basename(fileName).replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 48);
+  const sanitized = path
+    .basename(fileName)
+    .replace(/[^a-zA-Z0-9_.-]/g, "_")
+    .slice(0, 48);
   const objectPath = `${institutionId}/${cameraId}/${recordingId}/${Date.now()}-${sanitized}`;
   const fullPathStr = `camera-footage/${objectPath}`;
 

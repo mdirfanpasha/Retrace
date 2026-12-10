@@ -75,7 +75,8 @@ export async function extractVisualFingerprint(params: {
   imageMimeType?: string;
   imageSha256?: string;
 }): Promise<VisualFingerprint> {
-  const { category, description, publicAttributes, imageBuffer, imageMimeType, imageSha256 } = params;
+  const { category, description, publicAttributes, imageBuffer, imageMimeType, imageSha256 } =
+    params;
   const now = new Date().toISOString();
   const modelName = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
@@ -185,7 +186,10 @@ function buildDegradedFingerprint(params: {
   const uncertain: string[] = [];
   if (brand.toLowerCase() === "unknown") uncertain.push("brand");
   if (model.toLowerCase() === "unknown") uncertain.push("model");
-  if (!publicAttributes.secondaryColor || publicAttributes.secondaryColor.toLowerCase() === "none") {
+  if (
+    !publicAttributes.secondaryColor ||
+    publicAttributes.secondaryColor.toLowerCase() === "none"
+  ) {
     uncertain.push("secondaryColor");
   }
 

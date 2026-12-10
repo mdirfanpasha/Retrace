@@ -15,7 +15,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
     }
   } else if (!caseId && !isStaff) {
-    return NextResponse.json({ error: "Forbidden: staff role required for global runs." }, { status: 403 });
+    return NextResponse.json(
+      { error: "Forbidden: staff role required for global runs." },
+      { status: 403 }
+    );
   }
 
   const runs = await retraceRepo.listAgentRuns(caseId, 100);

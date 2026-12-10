@@ -133,9 +133,7 @@ function SignInContent() {
     try {
       const res = await registerWithEmail(displayName, email, password, institutionSlug);
       if (res.emailConfirmationRequired) {
-        setNotice(
-          `Verification email sent to ${email.trim()}. Confirm your email, then sign in.`
-        );
+        setNotice(`Verification email sent to ${email.trim()}. Confirm your email, then sign in.`);
         setTab("signin");
       } else {
         router.replace(nextPath);
@@ -480,7 +478,9 @@ function SignInContent() {
                       <p className="text-xs text-[#546D67]">{p.desc}</p>
                     </div>
                     <Badge
-                      variant={p.role === "ADMIN" ? "violet" : p.role === "STAFF" ? "cyan" : "neutral"}
+                      variant={
+                        p.role === "ADMIN" ? "violet" : p.role === "STAFF" ? "cyan" : "neutral"
+                      }
                     >
                       {p.role}
                     </Badge>

@@ -6,10 +6,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
  * Targeted Supabase Realtime subscriptions scoped strictly to the signed-in user or case.
  * Cleans up WebSocket channels via removeChannel on component unmount.
  */
-export function subscribeToUserNotifications(
-  userId: string,
-  onEvent: () => void
-): () => void {
+export function subscribeToUserNotifications(userId: string, onEvent: () => void): () => void {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return () => undefined;
 
@@ -32,10 +29,7 @@ export function subscribeToUserNotifications(
   };
 }
 
-export function subscribeToUserLostReports(
-  userId: string,
-  onEvent: () => void
-): () => void {
+export function subscribeToUserLostReports(userId: string, onEvent: () => void): () => void {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return () => undefined;
 
@@ -58,10 +52,7 @@ export function subscribeToUserLostReports(
   };
 }
 
-export function subscribeToUserFoundReports(
-  finderId: string,
-  onEvent: () => void
-): () => void {
+export function subscribeToUserFoundReports(finderId: string, onEvent: () => void): () => void {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return () => undefined;
 
@@ -84,10 +75,7 @@ export function subscribeToUserFoundReports(
   };
 }
 
-export function subscribeToUserCases(
-  ownerId: string,
-  onEvent: () => void
-): () => void {
+export function subscribeToUserCases(ownerId: string, onEvent: () => void): () => void {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return () => undefined;
 
@@ -110,10 +98,7 @@ export function subscribeToUserCases(
   };
 }
 
-export function subscribeToCaseDetails(
-  caseUuid: string,
-  onEvent: () => void
-): () => void {
+export function subscribeToCaseDetails(caseUuid: string, onEvent: () => void): () => void {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return () => undefined;
 

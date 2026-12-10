@@ -1,14 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  CheckCircle2,
-  Compass,
-  LocateFixed,
-  MapPin,
-  RefreshCw,
-  ShieldAlert,
-} from "lucide-react";
+import { CheckCircle2, Compass, LocateFixed, MapPin, RefreshCw, ShieldAlert } from "lucide-react";
 import { CampusMap, type MapMarkerNode } from "@/components/maps/campus-map";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";

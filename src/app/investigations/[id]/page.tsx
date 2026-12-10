@@ -284,8 +284,9 @@ export default function InvestigationDetailPage() {
                     {data.lostReport.publicAttributes.itemName}
                   </h2>
                   <p className="text-xs text-[#546D67]">
-                    {data.lostReport.category} · Last seen at {data.lostReport.lastSeenLocation.label}{" "}
-                    ({formatTimestamp(data.lostReport.lastSeenTimestamp)})
+                    {data.lostReport.category} · Last seen at{" "}
+                    {data.lostReport.lastSeenLocation.label} (
+                    {formatTimestamp(data.lostReport.lastSeenTimestamp)})
                   </p>
                 </div>
               </div>
@@ -411,7 +412,12 @@ export default function InvestigationDetailPage() {
                     />
                   </div>
                   <div className="sm:col-span-2 flex justify-end pt-1">
-                    <Button type="submit" variant="secondary" size="sm" disabled={busyAction !== null}>
+                    <Button
+                      type="submit"
+                      variant="secondary"
+                      size="sm"
+                      disabled={busyAction !== null}
+                    >
                       <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                       Save Correction &amp; Re-Match
                     </Button>
@@ -435,9 +441,7 @@ export default function InvestigationDetailPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               {data.matches.length === 0 ? (
-                <p className="text-sm text-[#546D67]">
-                  No candidate found reports evaluated yet.
-                </p>
+                <p className="text-sm text-[#546D67]">No candidate found reports evaluated yet.</p>
               ) : (
                 data.matches.map((m) => (
                   <div
@@ -572,7 +576,9 @@ export default function InvestigationDetailPage() {
                   data.verification.attempts < data.verification.maxAttempts && (
                     <Button
                       disabled={busyAction !== null}
-                      onClick={() => void handleSubmitVerification(data.verification!.verificationId)}
+                      onClick={() =>
+                        void handleSubmitVerification(data.verification!.verificationId)
+                      }
                     >
                       Submit Ownership Answers
                     </Button>
@@ -671,9 +677,7 @@ export default function InvestigationDetailPage() {
               >
                 <div className="flex items-center gap-2">
                   <Bot className="h-4 w-4 text-[#087578]" aria-hidden="true" />
-                  <CardTitle>
-                    Case Processing History ({data.agentRuns.length})
-                  </CardTitle>
+                  <CardTitle>Case Processing History ({data.agentRuns.length})</CardTitle>
                 </div>
                 <ChevronDown
                   className={`h-4 w-4 text-[#546D67] transition-transform ${

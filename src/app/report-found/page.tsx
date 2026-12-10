@@ -3,13 +3,16 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { ArrowLeft, ArrowRight, ShieldCheck, UploadCloud } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/components/providers/auth-provider";
 import { SmartLocationPicker } from "@/components/maps/smart-location-picker";
-import { uploadReportPhotoToSupabaseStorage } from "@/lib/supabase/storage-client";
+import {
+  ReportPhotoUploader,
+  type ReportUploadedPhotoMeta,
+} from "@/components/forms/report-photo-uploader";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,14 +57,8 @@ export default function ReportFoundPage() {
   const router = useRouter();
   const { user, authMode, getAuthHeaders } = useAuth();
   const [step, setStep] = React.useState(1);
-  const [uploadMeta, setUploadMeta] = React.useState<{
-    storagePath: string;
-    imageUrl: string;
-    thumbnailUrl: string;
-    sha256: string;
-  } | null>(null);
+  const [uploadMeta, setUploadMeta] = React.useState<ReportUploadedPhotoMeta | null>(null);
   const [uploading, setUploading] = React.useState(false);
-  const [uploadProgress, setUploadProgress] = React.useState(0);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -71,7 +68,7 @@ export default function ReportFoundPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     trigger,
     formState: { errors },
   } = useForm<FoundFormValues>({
@@ -100,14 +97,15 @@ export default function ReportFoundPage() {
     },
   });
 
-  const lat = watch("latitude");
-  const lng = watch("longitude");
-  const locLabel = watch("locationLabel");
-  const approximate = watch("approximate");
-  const accuracyMeters = watch("accuracyMeters");
-  const locationSource = watch("locationSource");
-  const confirmedByUser = watch("confirmedByUser");
-  const category = watch("category");
+  const watchedValues = useWatch({ control });
+  const lat = watchedValues.latitude ?? 0;
+  const lng = watchedValues.longitude ?? 0;
+  const locLabel = watchedValues.locationLabel ?? "";
+  const approximate = watchedValues.approximate ?? false;
+  const accuracyMeters = watchedValues.accuracyMeters ?? null;
+  const locationSource = watchedValues.locationSource;
+  const confirmedByUser = watchedValues.confirmedByUser ?? false;
+  const category = watchedValues.category ?? "Backpacks";
 
   const currentLocationValue = React.useMemo(
     () =>
@@ -126,50 +124,6 @@ export default function ReportFoundPage() {
         : null,
     [lat, lng, locLabel, approximate, accuracyMeters, locationSource, confirmedByUser]
   );
-
-  async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError(null);
-    setUploading(true);
-    setUploadProgress(0);
-    try {
-      if (authMode === "supabase" && user) {
-        const stored = await uploadReportPhotoToSupabaseStorage(
-          user.uid,
-          file,
-          undefined,
-          (pct) => setUploadProgress(pct)
-        );
-        setUploadMeta({
-          storagePath: stored.storagePath,
-          imageUrl: stored.imageUrl,
-          thumbnailUrl: stored.thumbnailUrl,
-          sha256: stored.sha256,
-        });
-        return;
-      }
-
-      const headers = await getAuthHeaders();
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/v1/uploads/image", {
-        method: "POST",
-        headers,
-        body: fd,
-      });
-      const data = (await res.json()) as {
-        upload?: { storagePath: string; imageUrl: string; thumbnailUrl: string; sha256: string };
-        error?: string;
-      };
-      if (!res.ok || !data.upload) throw new Error(data.error || "Upload failed");
-      setUploadMeta(data.upload);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function goNext() {
     setError(null);
@@ -314,45 +268,21 @@ export default function ReportFoundPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <Label htmlFor="foundPhoto">Item Photograph (optional)</Label>
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-[#168B8D]/35 bg-white/60 p-4">
-                  <UploadCloud className="h-5 w-5 text-[#168B8D]" aria-hidden="true" />
-                  <input
-                    id="foundPhoto"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => void handleImageChange(e)}
-                    className="text-xs text-[#546D67] file:mr-3 file:rounded-xl file:border-0 file:bg-[#D4EEEA] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-[#087578]"
-                  />
-                  {uploading && (
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 w-24 overflow-hidden rounded-full bg-[#D4EEEA]">
-                        <div
-                          className="h-full bg-[#168B8D] transition-all"
-                          style={{ width: `${uploadProgress}%` }}
-                        />
-                      </div>
-                      <span className="text-xs font-medium text-[#087578]">
-                        Uploading {uploadProgress > 0 ? `${uploadProgress}%` : "…"}
-                      </span>
-                    </div>
-                  )}
-                  {uploadMeta && (
-                    <div className="flex items-center gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={uploadMeta.thumbnailUrl}
-                        alt="Uploaded found item thumbnail"
-                        className="h-12 w-12 rounded-xl border border-white object-cover shadow-xs"
-                      />
-                      <span className="text-xs font-medium text-emerald-700">
-                        Photo ready ({uploadMeta.sha256.slice(0, 8)}…)
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <ReportPhotoUploader
+                inputId="foundPhoto"
+                label="Item Photograph (optional)"
+                previewAlt="Uploaded found item thumbnail"
+                userUid={user?.uid}
+                authMode={authMode}
+                getAuthHeaders={getAuthHeaders}
+                uploadMeta={uploadMeta}
+                onUploaded={(meta) => {
+                  setError(null);
+                  setUploadMeta(meta);
+                }}
+                onError={(msg) => setError(msg)}
+                onUploadingChange={setUploading}
+              />
 
               <div>
                 <Label htmlFor="category">Category</Label>
@@ -399,7 +329,10 @@ export default function ReportFoundPage() {
                     shouldDirty: true,
                   });
                   setValue("latitude", next.latitude, { shouldValidate: true, shouldDirty: true });
-                  setValue("longitude", next.longitude, { shouldValidate: true, shouldDirty: true });
+                  setValue("longitude", next.longitude, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
                   setValue("approximate", Boolean(next.isApproximate ?? next.approximate), {
                     shouldDirty: true,
                   });
@@ -462,7 +395,11 @@ export default function ReportFoundPage() {
               </div>
               <div>
                 <Label htmlFor="staffReference">Institution / Staff Reference (optional)</Label>
-                <Input id="staffReference" placeholder="e.g., SEC-LOG-402" {...register("staffReference")} />
+                <Input
+                  id="staffReference"
+                  placeholder="e.g., SEC-LOG-402"
+                  {...register("staffReference")}
+                />
               </div>
               <div>
                 <Label htmlFor="contactPreference">Contact Preference</Label>

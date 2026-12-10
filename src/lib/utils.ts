@@ -17,8 +17,13 @@ export function formatTimestamp(iso: string | Date): string {
   }).format(date);
 }
 
-export function generateCaseId(prefix: "CASE" | "LOST" | "FOUND" | "REC" | "CAM" | "VID" | "RUN" | "AUD" | "MATCH" | "SIGHT" | "NOTIF"): string {
-  const rand = crypto.randomUUID().split("-")[0]?.toUpperCase() ?? Math.random().toString(36).slice(2, 10).toUpperCase();
+export function generateCaseId(
+  prefix:
+    "CASE" | "LOST" | "FOUND" | "REC" | "CAM" | "VID" | "RUN" | "AUD" | "MATCH" | "SIGHT" | "NOTIF"
+): string {
+  const rand =
+    crypto.randomUUID().split("-")[0]?.toUpperCase() ??
+    Math.random().toString(36).slice(2, 10).toUpperCase();
   const ts = Date.now().toString(36).toUpperCase().slice(-4);
   return `${prefix}-${ts}${rand.slice(0, 4)}`;
 }

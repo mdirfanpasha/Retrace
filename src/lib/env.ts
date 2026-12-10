@@ -38,8 +38,7 @@ export function isSupabaseClientConfigured(): boolean {
 
 export function isSupabaseAdminConfigured(): boolean {
   return Boolean(
-    getSupabaseUrl() &&
-      (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
+    getSupabaseUrl() && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
   );
 }
 
@@ -83,7 +82,8 @@ export function getServerIntegrationStatus(): IntegrationStatus {
     mapTileUrl:
       process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     videoWorkerConfigured: Boolean(process.env.VIDEO_WORKER_URL),
-    videoIntelligenceEnabled: process.env.VIDEO_INTELLIGENCE_ENABLED === "true" ||
+    videoIntelligenceEnabled:
+      process.env.VIDEO_INTELLIGENCE_ENABLED === "true" ||
       process.env.GOOGLE_VIDEO_INTELLIGENCE_ENABLED === "true",
     localTestFallbackEnabled,
     persistenceMode,

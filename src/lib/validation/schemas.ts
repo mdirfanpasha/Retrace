@@ -50,7 +50,9 @@ export const createFoundReportSchema = z.object({
   foundLocation: geoPointSchema,
   foundTimestamp: z.string().datetime(),
   storageLocationPrivate: z.string().trim().min(2).max(200),
-  contactPreference: z.enum(["in_app", "institutional_desk", "email"]).default("institutional_desk"),
+  contactPreference: z
+    .enum(["in_app", "institutional_desk", "email"])
+    .default("institutional_desk"),
   staffReference: z.string().trim().max(120).optional(),
   imageStoragePath: z.string().trim().max(400).optional(),
   imageUrl: z.string().trim().max(1000).optional(),

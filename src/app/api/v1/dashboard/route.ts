@@ -19,64 +19,62 @@ export async function GET(req: NextRequest) {
       retraceRepo.listCameras(),
     ]);
 
-  const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
-  const cases = isStaff ? allCases : allCases.filter((c) => c.ownerId === auth.actor.uid);
-  const ownedCaseIds = new Set(cases.map((c) => c.caseId));
-  const matches = isStaff
-    ? allMatches
-    : allMatches.filter((m) => ownedCaseIds.has(m.caseId));
+    const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
+    const cases = isStaff ? allCases : allCases.filter((c) => c.ownerId === auth.actor.uid);
+    const ownedCaseIds = new Set(cases.map((c) => c.caseId));
+    const matches = isStaff ? allMatches : allMatches.filter((m) => ownedCaseIds.has(m.caseId));
 
-  const myLost = isStaff ? allLost : allLost.filter((l) => l.ownerId === auth.actor.uid);
-  const myFound = isStaff ? allFound : allFound.filter((f) => f.finderId === auth.actor.uid);
+    const myLost = isStaff ? allLost : allLost.filter((l) => l.ownerId === auth.actor.uid);
+    const myFound = isStaff ? allFound : allFound.filter((f) => f.finderId === auth.actor.uid);
 
-  const sourceForCounts = cases.length > 0 ? cases : myLost;
-  const recoveredCount = sourceForCounts.filter(
-    (c) => c.status === "RECOVERED" || c.status === "CLOSED"
-  ).length;
-  const activeReportsCount = sourceForCounts.filter(
-    (c) => c.status !== "RECOVERED" && c.status !== "CLOSED" && c.status !== "REJECTED"
-  ).length;
+    const sourceForCounts = cases.length > 0 ? cases : myLost;
+    const recoveredCount = sourceForCounts.filter(
+      (c) => c.status === "RECOVERED" || c.status === "CLOSED"
+    ).length;
+    const activeReportsCount = sourceForCounts.filter(
+      (c) => c.status !== "RECOVERED" && c.status !== "CLOSED" && c.status !== "REJECTED"
+    ).length;
 
-  const recentActivity = [
-    ...myLost.map((l) => ({
-      id: l.reportId,
-      caseId: l.caseId,
-      itemName: l.publicAttributes.itemName,
-      type: "Lost" as const,
-      date: l.createdAt,
-      status: l.status,
-      thumbnailUrl: l.thumbnailUrl,
-      href: `/investigations/${l.caseId}`,
-    })),
-    ...myFound.map((f) => ({
-      id: f.reportId,
-      caseId: undefined,
-      itemName: f.publicAttributes.itemName,
-      type: "Found" as const,
-      date: f.createdAt,
-      status: f.status,
-      thumbnailUrl: f.thumbnailUrl,
-      href: `/my-found-reports`,
-    })),
-  ]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 6);
+    const recentActivity = [
+      ...myLost.map((l) => ({
+        id: l.reportId,
+        caseId: l.caseId,
+        itemName: l.publicAttributes.itemName,
+        type: "Lost" as const,
+        date: l.createdAt,
+        status: l.status,
+        thumbnailUrl: l.thumbnailUrl,
+        href: `/investigations/${l.caseId}`,
+      })),
+      ...myFound.map((f) => ({
+        id: f.reportId,
+        caseId: undefined,
+        itemName: f.publicAttributes.itemName,
+        type: "Found" as const,
+        date: f.createdAt,
+        status: f.status,
+        thumbnailUrl: f.thumbnailUrl,
+        href: `/my-found-reports`,
+      })),
+    ]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 6);
 
-  const foundMap = new Map(allFound.map((f) => [f.reportId, f]));
-  const potentialMatchCards = matches
-    .filter((m) => m.status !== "REJECTED")
-    .slice(0, 4)
-    .map((m) => {
-      const found = foundMap.get(m.foundReportId);
-      return {
-        matchId: m.matchId,
-        caseId: m.caseId,
-        itemName: found?.publicAttributes.itemName || `Candidate ${m.foundReportId}`,
-        thumbnailUrl: found?.thumbnailUrl,
-        evidenceSummary: m.supportingEvidence[0] || "Visual and location attributes align.",
-        status: m.status,
-      };
-    });
+    const foundMap = new Map(allFound.map((f) => [f.reportId, f]));
+    const potentialMatchCards = matches
+      .filter((m) => m.status !== "REJECTED")
+      .slice(0, 4)
+      .map((m) => {
+        const found = foundMap.get(m.foundReportId);
+        return {
+          matchId: m.matchId,
+          caseId: m.caseId,
+          itemName: found?.publicAttributes.itemName || `Candidate ${m.foundReportId}`,
+          thumbnailUrl: found?.thumbnailUrl,
+          evidenceSummary: m.supportingEvidence[0] || "Visual and location attributes align.",
+          status: m.status,
+        };
+      });
 
     return NextResponse.json({
       cases,

@@ -70,33 +70,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const inFlightSyncRef = React.useRef<Promise<UserProfile> | null>(null);
 
-  const syncServerProfile = React.useCallback(async (accessToken?: string): Promise<UserProfile> => {
-    if (inFlightSyncRef.current) {
-      return inFlightSyncRef.current;
-    }
-    const run = (async () => {
-      const headers: Record<string, string> = {};
-      if (accessToken) {
-        headers.Authorization = `Bearer ${accessToken}`;
+  const syncServerProfile = React.useCallback(
+    async (accessToken?: string): Promise<UserProfile> => {
+      if (inFlightSyncRef.current) {
+        return inFlightSyncRef.current;
       }
-      const res = await fetch("/api/v1/auth/session", {
-        headers,
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        const payload = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(payload.error || `Unable to sync user profile (HTTP ${res.status})`);
+      const run = (async () => {
+        const headers: Record<string, string> = {};
+        if (accessToken) {
+          headers.Authorization = `Bearer ${accessToken}`;
+        }
+        const res = await fetch("/api/v1/auth/session", {
+          headers,
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          const payload = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(payload.error || `Unable to sync user profile (HTTP ${res.status})`);
+        }
+        const data = (await res.json()) as { user: UserProfile };
+        return data.user;
+      })();
+      inFlightSyncRef.current = run;
+      try {
+        return await run;
+      } finally {
+        inFlightSyncRef.current = null;
       }
-      const data = (await res.json()) as { user: UserProfile };
-      return data.user;
-    })();
-    inFlightSyncRef.current = run;
-    try {
-      return await run;
-    } finally {
-      inFlightSyncRef.current = null;
-    }
-  }, []);
+    },
+    []
+  );
 
   React.useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -105,7 +108,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) {
       async function restoreLocalTestSession() {
         const savedToken =
-          typeof window !== "undefined" ? window.localStorage.getItem(LOCAL_TOKEN_STORAGE_KEY) : null;
+          typeof window !== "undefined"
+            ? window.localStorage.getItem(LOCAL_TOKEN_STORAGE_KEY)
+            : null;
         if (!savedToken) {
           if (active) setLoading(false);
           return;

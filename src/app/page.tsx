@@ -39,15 +39,14 @@ export default function LandingPage() {
                   RETRACE — MATCH · VERIFY · RECOVER
                 </p>
                 <h1 className="text-4xl font-bold tracking-tight text-[#213D37] sm:text-5xl lg:text-6xl">
-                  Every lost object has a trail.{" "}
-                  <span className="text-[#168B8D]">Find it.</span>
+                  Every lost object has a trail. <span className="text-[#168B8D]">Find it.</span>
                 </h1>
               </div>
 
               <p className="max-w-2xl text-base leading-relaxed text-[#546D67] sm:text-lg">
-                An effortless recovery network that connects missing belongings with visual
-                clues, smart matching, and verified ownership — keeping powerful AI working quietly
-                behind a calm, simple experience.
+                An effortless recovery network that connects missing belongings with visual clues,
+                smart matching, and verified ownership — keeping powerful AI working quietly behind
+                a calm, simple experience.
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -91,7 +90,8 @@ export default function LandingPage() {
                       Black Backpack with Red Side Pocket
                     </p>
                     <p className="text-[#546D67]">
-                      Detected clues: white star patch, red side pocket, near North Library at 11:05 AM.
+                      Detected clues: white star patch, red side pocket, near North Library at 11:05
+                      AM.
                     </p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       <Badge variant="cyan">Similar colour</Badge>
@@ -148,8 +148,8 @@ export default function LandingPage() {
                   <CardTitle>Authorised Camera Trail Support</CardTitle>
                 </CardHeader>
                 <CardContent className="text-sm text-[#546D67] leading-relaxed">
-                  Authorised campus staff can inspect prerecorded camera sightings on an
-                  interactive OpenStreetMap trail without any facial recognition.
+                  Authorised campus staff can inspect prerecorded camera sightings on an interactive
+                  OpenStreetMap trail without any facial recognition.
                 </CardContent>
               </Card>
 
@@ -189,8 +189,16 @@ export default function LandingPage() {
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  { cam: "Camera A · Library Entrance", time: "11:04 AM", status: "Possible sighting" },
-                  { cam: "Camera B · Academic Corridor", time: "11:08 AM", status: "Candidate appearance" },
+                  {
+                    cam: "Camera A · Library Entrance",
+                    time: "11:04 AM",
+                    status: "Possible sighting",
+                  },
+                  {
+                    cam: "Camera B · Academic Corridor",
+                    time: "11:08 AM",
+                    status: "Candidate appearance",
+                  },
                   { cam: "Camera C · Cafeteria", time: "11:12 AM", status: "Candidate appearance" },
                   { cam: "Camera D · East Gate", time: "11:18 AM", status: "Last known sighting" },
                 ].map((node, i) => (

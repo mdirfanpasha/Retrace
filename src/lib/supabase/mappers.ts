@@ -108,10 +108,10 @@ export function mapLostReportRow(
   const vf = (vis.visualFingerprint as VisualFingerprint | undefined) ?? undefined;
   const features = Array.isArray(vis.distinctiveFeatures)
     ? (vis.distinctiveFeatures as string[])
-    : vf?.visibleFeatures ?? [];
+    : (vf?.visibleFeatures ?? []);
   const accessories = Array.isArray(vis.accessories)
     ? (vis.accessories as string[])
-    : vf?.accessories ?? [];
+    : (vf?.accessories ?? []);
 
   return {
     reportId: row.report_code,
@@ -166,10 +166,10 @@ export function mapFoundReportRow(
   const vf = (vis.visualFingerprint as VisualFingerprint | undefined) ?? undefined;
   const features = Array.isArray(vis.distinctiveFeatures)
     ? (vis.distinctiveFeatures as string[])
-    : vf?.visibleFeatures ?? [];
+    : (vf?.visibleFeatures ?? []);
   const accessories = Array.isArray(vis.accessories)
     ? (vis.accessories as string[])
-    : vf?.accessories ?? [];
+    : (vf?.accessories ?? []);
 
   return {
     reportId: row.report_code,
@@ -411,9 +411,7 @@ export function mapRecoveryRow(
   };
 }
 
-export function mapAuditRow(
-  row: Database["public"]["Tables"]["audit_logs"]["Row"]
-): AuditLogEntry {
+export function mapAuditRow(row: Database["public"]["Tables"]["audit_logs"]["Row"]): AuditLogEntry {
   return {
     auditId: row.audit_code,
     actorId: row.actor_id,

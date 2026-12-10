@@ -100,7 +100,10 @@ export default function MatchesPage() {
               disabled={rerunning}
               onClick={() => void handleReevaluateAll()}
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${rerunning ? "animate-spin" : ""}`} aria-hidden="true" />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${rerunning ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
               {rerunning ? "Checking…" : "Re-run Matching"}
             </Button>
           )}

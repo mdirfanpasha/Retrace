@@ -1,7 +1,7 @@
-import fs from "fs/promises";
-import path from "path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { SupabasePersistenceError } from "@/lib/server/errors";
+import { readLocalStore, mutateLocalStore } from "@/lib/server/local-test-store";
 import {
   isLocalTestFallbackAllowed,
   isSupabaseAdminConfigured,
@@ -49,104 +49,7 @@ import type {
   VerificationSession,
 } from "@/types/domain";
 
-export class SupabasePersistenceError extends Error {
-  status: number;
-  code: string;
-
-  constructor(message: string, status = 503, code = "SUPABASE_ERROR") {
-    super(message);
-    this.name = "SupabasePersistenceError";
-    this.status = status;
-    this.code = code;
-  }
-}
-
-export interface LocalStoreState {
-  users: Record<string, UserProfile>;
-  institutions: Record<string, Institution>;
-  lostReports: Record<string, LostReport>;
-  foundReports: Record<string, FoundReport>;
-  privateEvidence: Record<string, PrivateEvidence>;
-  candidateMatches: Record<string, CandidateMatch>;
-  cameraRegistry: Record<string, CameraRecord>;
-  cameraRecordings: Record<string, CameraRecording>;
-  sightings: Record<string, SightingRecord>;
-  cases: Record<string, CaseRecord>;
-  agentRuns: Record<string, AgentRunRecord>;
-  notifications: Record<string, NotificationItem[]>;
-  verifications: Record<string, VerificationSession>;
-  recoveryRecords: Record<string, RecoveryRecord>;
-  auditLogs: AuditLogEntry[];
-  embeddingCache: Record<
-    string,
-    { vector: number[]; modelIdentifier: string; embeddingVersion: string; createdAt: string }
-  >;
-}
-
-const EMPTY_STATE: LocalStoreState = {
-  users: {},
-  institutions: {},
-  lostReports: {},
-  foundReports: {},
-  privateEvidence: {},
-  candidateMatches: {},
-  cameraRegistry: {},
-  cameraRecordings: {},
-  sightings: {},
-  cases: {},
-  agentRuns: {},
-  notifications: {},
-  verifications: {},
-  recoveryRecords: {},
-  auditLogs: [],
-  embeddingCache: {},
-};
-
-const STORE_PATH = path.join(process.cwd(), ".retrace-local", "store.json");
-let writeQueue: Promise<unknown> = Promise.resolve();
-
-function assertLocalTestFallbackAllowed(operation: string): void {
-  if (!isLocalTestFallbackAllowed()) {
-    throw new SupabasePersistenceError(
-      `Supabase configuration required for operation '${operation}'. Silent local JSON fallback is disabled.`,
-      503,
-      "SUPABASE_UNCONFIGURED"
-    );
-  }
-}
-
-async function readLocalStore(operation: string): Promise<LocalStoreState> {
-  assertLocalTestFallbackAllowed(operation);
-  try {
-    const raw = await fs.readFile(STORE_PATH, "utf8");
-    const parsed = JSON.parse(raw) as Partial<LocalStoreState> & {
-      recoveries?: Record<string, RecoveryRecord>;
-    };
-    return {
-      ...EMPTY_STATE,
-      ...parsed,
-      recoveryRecords: parsed.recoveryRecords ?? parsed.recoveries ?? {},
-    };
-  } catch {
-    return structuredClone(EMPTY_STATE);
-  }
-}
-
-async function mutateLocalStore<T>(
-  operation: string,
-  fn: (state: LocalStoreState) => T | Promise<T>
-): Promise<T> {
-  assertLocalTestFallbackAllowed(operation);
-  const run = writeQueue.then(async () => {
-    const state = await readLocalStore(operation);
-    const result = await fn(state);
-    await fs.mkdir(path.dirname(STORE_PATH), { recursive: true });
-    await fs.writeFile(STORE_PATH, JSON.stringify(state, null, 2), "utf8");
-    return result;
-  });
-  writeQueue = run.catch(() => undefined);
-  return run;
-}
+export { SupabasePersistenceError };
 
 const institutionIdCache = new Map<string, string>();
 const institutionSlugCache = new Map<string, string>();
@@ -217,7 +120,9 @@ export class RetraceRepository {
       .maybeSingle();
 
     if (error) {
-      throw new SupabasePersistenceError(`Failed to resolve institution '${slug}': ${error.message}`);
+      throw new SupabasePersistenceError(
+        `Failed to resolve institution '${slug}': ${error.message}`
+      );
     }
     if (data?.id) {
       institutionIdCache.set(slug, data.id);
@@ -462,7 +367,8 @@ export class RetraceRepository {
       },
       { onConflict: "report_code" }
     );
-    if (error) throw new SupabasePersistenceError(`Failed saving lost report: ${error.message}`, 500);
+    if (error)
+      throw new SupabasePersistenceError(`Failed saving lost report: ${error.message}`, 500);
   }
 
   async getLostReport(reportId: string): Promise<LostReport | null> {
@@ -572,8 +478,7 @@ export class RetraceRepository {
         longitude: report.foundLocation.longitude,
         accuracy_meters: report.foundLocation.accuracyMeters ?? null,
         location_source: report.foundLocation.locationSource ?? "campus_landmark",
-        is_approximate:
-          report.foundLocation.isApproximate ?? report.foundLocation.approximate,
+        is_approximate: report.foundLocation.isApproximate ?? report.foundLocation.approximate,
         confirmed_by_user: report.foundLocation.confirmedByUser ?? true,
         found_at: report.foundTimestamp,
         private_storage_location: report.storageLocationPrivate,
@@ -583,7 +488,8 @@ export class RetraceRepository {
       },
       { onConflict: "report_code" }
     );
-    if (error) throw new SupabasePersistenceError(`Failed saving found report: ${error.message}`, 500);
+    if (error)
+      throw new SupabasePersistenceError(`Failed saving found report: ${error.message}`, 500);
   }
 
   async getFoundReport(reportId: string): Promise<FoundReport | null> {
@@ -847,7 +753,8 @@ export class RetraceRepository {
       },
       { onConflict: "lost_report_id,found_report_id" }
     );
-    if (error) throw new SupabasePersistenceError(`Failed saving candidate match: ${error.message}`, 500);
+    if (error)
+      throw new SupabasePersistenceError(`Failed saving candidate match: ${error.message}`, 500);
   }
 
   async getMatch(matchId: string): Promise<CandidateMatch | null> {
@@ -869,7 +776,11 @@ export class RetraceRepository {
     const [{ data: c }, { data: l }, { data: f }] = await Promise.all([
       reader.from("cases").select("case_code").eq("id", data.case_id).maybeSingle(),
       reader.from("lost_reports").select("report_code").eq("id", data.lost_report_id).maybeSingle(),
-      reader.from("found_reports").select("report_code").eq("id", data.found_report_id).maybeSingle(),
+      reader
+        .from("found_reports")
+        .select("report_code")
+        .eq("id", data.found_report_id)
+        .maybeSingle(),
     ]);
 
     return mapMatchRow(
@@ -1137,8 +1048,8 @@ export class RetraceRepository {
       mapSightingRow(
         r,
         caseId,
-        r.recording_id ? recMap.get(r.recording_id) ?? r.recording_id : "",
-        r.camera_id ? camCodeMap.get(r.camera_id) ?? r.camera_id : "",
+        r.recording_id ? (recMap.get(r.recording_id) ?? r.recording_id) : "",
+        r.camera_id ? (camCodeMap.get(r.camera_id) ?? r.camera_id) : "",
         r.camera_id ? camNameMap.get(r.camera_id) : undefined
       )
     );
@@ -1239,7 +1150,7 @@ export class RetraceRepository {
     const rows = data ?? [];
     const { data: cases } = await sb.from("cases").select("id, case_code");
     const cMap = new Map((cases ?? []).map((c) => [c.id, c.case_code]));
-    return rows.map((r) => mapNotificationRow(r, r.case_id ? cMap.get(r.case_id) ?? "" : ""));
+    return rows.map((r) => mapNotificationRow(r, r.case_id ? (cMap.get(r.case_id) ?? "") : ""));
   }
 
   async markNotificationRead(userId: string, notificationId: string): Promise<boolean> {
@@ -1312,19 +1223,13 @@ export class RetraceRepository {
       sb.from("cases").select("case_code").eq("id", data.case_id).maybeSingle(),
       sb.from("candidate_matches").select("match_code").eq("id", data.match_id).maybeSingle(),
     ]);
-    return mapVerificationRow(
-      data,
-      c?.case_code ?? data.case_id,
-      m?.match_code ?? data.match_id
-    );
+    return mapVerificationRow(data, c?.case_code ?? data.case_id, m?.match_code ?? data.match_id);
   }
 
   async listVerifications(): Promise<VerificationSession[]> {
     if (!this.isSupabaseMode) {
       const s = await readLocalStore("listVerifications");
-      return Object.values(s.verifications).sort((a, b) =>
-        b.createdAt.localeCompare(a.createdAt)
-      );
+      return Object.values(s.verifications).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
 
     const sb = this.requireRlsOrAdminClient("listVerifications");
@@ -1389,7 +1294,11 @@ export class RetraceRepository {
     if (error) throw new SupabasePersistenceError(error.message, 500);
     if (!data) return null;
 
-    const { data: c } = await sb.from("cases").select("case_code").eq("id", data.case_id).maybeSingle();
+    const { data: c } = await sb
+      .from("cases")
+      .select("case_code")
+      .eq("id", data.case_id)
+      .maybeSingle();
     return mapRecoveryRow(data, c?.case_code ?? data.case_id, "");
   }
 

@@ -25,7 +25,11 @@ export const DEFAULT_MATCHING_WEIGHTS = {
 
 export const CASE_STATUS_META: Record<
   CaseStatus,
-  { label: string; description: string; tone: "neutral" | "cyan" | "amber" | "emerald" | "danger" | "violet" }
+  {
+    label: string;
+    description: string;
+    tone: "neutral" | "cyan" | "amber" | "emerald" | "danger" | "violet";
+  }
 > = {
   PENDING: {
     label: "Searching",

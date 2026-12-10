@@ -6,11 +6,7 @@ export interface RateLimitResult {
   resetAtMs: number;
 }
 
-export function checkRateLimit(
-  key: string,
-  maxRequests = 60,
-  windowMs = 60_000
-): RateLimitResult {
+export function checkRateLimit(key: string, maxRequests = 60, windowMs = 60_000): RateLimitResult {
   const now = Date.now();
   const cutoff = now - windowMs;
   const timestamps = (windows.get(key) ?? []).filter((t) => t > cutoff);

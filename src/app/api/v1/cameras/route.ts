@@ -63,7 +63,10 @@ export async function PATCH(req: NextRequest) {
 
   const body = (await req.json()) as { cameraId?: string; authorized?: boolean };
   if (!body.cameraId || typeof body.authorized !== "boolean") {
-    return NextResponse.json({ error: "cameraId and authorized boolean required." }, { status: 400 });
+    return NextResponse.json(
+      { error: "cameraId and authorized boolean required." },
+      { status: 400 }
+    );
   }
 
   const cameras = await retraceRepo.listCameras();

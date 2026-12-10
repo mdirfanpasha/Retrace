@@ -274,7 +274,14 @@ export interface CaseRecord {
   status: CaseStatus;
   workflowStage: WorkflowEventType;
   assignedStaffId?: string;
-  recoveryStatus: "NOT_STARTED" | "AWAITING_VERIFICATION" | "STAFF_REVIEW" | "APPROVED" | "SCHEDULED" | "HANDED_OVER" | "CLOSED";
+  recoveryStatus:
+    | "NOT_STARTED"
+    | "AWAITING_VERIFICATION"
+    | "STAFF_REVIEW"
+    | "APPROVED"
+    | "SCHEDULED"
+    | "HANDED_OVER"
+    | "CLOSED";
   createdAt: string;
   updatedAt: string;
 }

@@ -33,7 +33,12 @@ export function StatCard({
           {hint && <p className="mt-0.5 text-xs text-[#657C76]">{hint}</p>}
         </div>
         {icon && (
-          <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", iconBg)}>
+          <div
+            className={cn(
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
+              iconBg
+            )}
+          >
             {icon}
           </div>
         )}

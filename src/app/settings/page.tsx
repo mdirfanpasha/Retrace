@@ -23,8 +23,8 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle>Authenticated Account</CardTitle>
             <CardDescription>
-              User profiles are persisted in PostgreSQL (<code>public.profiles</code>) with default role{" "}
-              <code>user</code>.
+              User profiles are persisted in PostgreSQL (<code>public.profiles</code>) with default
+              role <code>user</code>.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">

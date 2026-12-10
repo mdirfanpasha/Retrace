@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import LandingPage from "@/app/page";
+import SignInPage from "@/app/sign-in/page";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
@@ -64,5 +65,20 @@ describe("Frontend Rendering & WCAG 2.2 Accessibility", () => {
     expect(screen.getByText("Rejected")).toBeInTheDocument();
     expect(screen.getByText("Recovered")).toBeInTheDocument();
     expect(screen.getByText("Closed")).toBeInTheDocument();
+  });
+
+  it("renders sign-in page with zero axe-core structural WCAG violations", async () => {
+    const { container } = render(
+      <QueryProvider>
+        <AuthProvider>
+          <SignInPage />
+        </AuthProvider>
+      </QueryProvider>
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    const results = await axe.run(container, {
+      rules: { "color-contrast": { enabled: false } },
+    });
+    expect(results.violations).toEqual([]);
   });
 });

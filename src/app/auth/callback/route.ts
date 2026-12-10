@@ -19,9 +19,7 @@ export async function GET(request: NextRequest) {
       if (!error) {
         return NextResponse.redirect(`${origin}${safeNext}`);
       }
-      return NextResponse.redirect(
-        `${origin}/sign-in?error=${encodeURIComponent(error.message)}`
-      );
+      return NextResponse.redirect(`${origin}/sign-in?error=${encodeURIComponent(error.message)}`);
     }
   }
 

@@ -62,7 +62,9 @@ function getLocalSigningSecret(): string {
   return process.env.VIDEO_WORKER_SERVICE_TOKEN || "retrace-local-test-hmac-secret-dev-only";
 }
 
-export function issueLocalEvalToken(personaId: string): { token: string; user: UserProfile } | null {
+export function issueLocalEvalToken(
+  personaId: string
+): { token: string; user: UserProfile } | null {
   if (!isLocalTestFallbackAllowed()) return null;
   const user = LOCAL_EVAL_PERSONAS[personaId];
   if (!user) return null;

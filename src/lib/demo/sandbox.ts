@@ -417,7 +417,11 @@ function buildInitialSandboxData(): {
       agentId: "AGENT_1_INTAKE",
       operation: "Validate demo lost report & isolate private clues",
       inputReference: "LOST-DEMO-001",
-      structuredOutput: { status: "INTAKE_COMPLETE", privateEvidenceIsolated: true, syntheticDemo: true },
+      structuredOutput: {
+        status: "INTAKE_COMPLETE",
+        privateEvidenceIsolated: true,
+        syntheticDemo: true,
+      },
       executionStatus: "SUCCESS",
       createdAt: todayIso(11, 5),
     },

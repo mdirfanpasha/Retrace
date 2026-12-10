@@ -42,6 +42,8 @@ function main() {
 
   results.push(runStep("TypeScript (tsc --noEmit)", "npm", ["run", "typecheck"]));
   results.push(runStep("ESLint (eslint .)", "npm", ["run", "lint"]));
+  results.push(runStep("Prettier Format Check", "npm", ["run", "format:check"]));
+  results.push(runStep("Circular Import Check (check:arch)", "npm", ["run", "check:arch"]));
   results.push(
     runStep("Unit & Matching Benchmark Tests", "npx", [
       "vitest",
@@ -49,6 +51,7 @@ function main() {
       "tests/matching-benchmark.test.ts",
       "tests/leaflet-map.test.tsx",
       "tests/smart-location-picker.test.tsx",
+      "tests/api-helpers-architecture.test.ts",
     ])
   );
   results.push(
@@ -58,6 +61,7 @@ function main() {
       "tests/backend-security-workflow.test.ts",
       "tests/lost-found-core-workflow.test.ts",
       "tests/supabase-auth-db.test.tsx",
+      "tests/demo-sandbox-security.test.tsx",
     ])
   );
   results.push(

@@ -1,7 +1,5 @@
 export const MAP_CONFIG = {
-  tileUrl:
-    process.env.NEXT_PUBLIC_MAP_TILE_URL ||
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  tileUrl: process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution:
     process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ||
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>',
@@ -35,7 +33,11 @@ export function getRecoveryDeskCoordinates(collectionLocation: string): {
   approximate: boolean;
 } | null {
   const lower = collectionLocation.toLowerCase();
-  if (lower.includes("security desk") || lower.includes("main lobby") || lower.includes("east gate")) {
+  if (
+    lower.includes("security desk") ||
+    lower.includes("main lobby") ||
+    lower.includes("east gate")
+  ) {
     return { latitude: 37.4289, longitude: -122.1676, approximate: true };
   }
   if (lower.includes("library")) {

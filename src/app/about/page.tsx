@@ -16,8 +16,8 @@ export default function AboutPage() {
               Built to Return Belongings, Not Just Match Photos
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#546D67]">
-              Educational institutions, public spaces, and large venues handle thousands of lost
-              and misplaced belongings every term — often across disconnected spreadsheets and desks.
+              Educational institutions, public spaces, and large venues handle thousands of lost and
+              misplaced belongings every term — often across disconnected spreadsheets and desks.
               RETRACE unifies lost reports, found reports, multimodal visual intelligence,
               authorised camera investigation, and verified staff handover in one calm platform.
             </p>

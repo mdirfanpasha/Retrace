@@ -102,7 +102,11 @@ export default function MyFoundReportsPage() {
               className="pl-9"
             />
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter found reports by status">
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="group"
+            aria-label="Filter found reports by status"
+          >
             {[
               { id: "ALL", label: "All" },
               { id: "PENDING", label: "Active" },

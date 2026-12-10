@@ -91,7 +91,8 @@ export async function approveOrRejectRecovery(params: {
   };
   recovery.staffApproverId = params.staffId;
   recovery.collectionLocation = params.collectionLocation;
-  recovery.scheduledCollectionTime = params.scheduledCollectionTime || recovery.scheduledCollectionTime;
+  recovery.scheduledCollectionTime =
+    params.scheduledCollectionTime || recovery.scheduledCollectionTime;
   recovery.updatedAt = now;
 
   await retraceRepo.saveRecovery(recovery);
@@ -185,7 +186,11 @@ export async function confirmRecoveryHandover(params: {
   const caseRecord = await retraceRepo.getCase(recovery.caseId);
   if (caseRecord) {
     if (caseRecord.workflowStage === "RECOVERY_AUTHORIZED") {
-      await transitionCaseWorkflow(caseRecord, "HANDOVER_COMPLETED", `handover-${recovery.recoveryId}`);
+      await transitionCaseWorkflow(
+        caseRecord,
+        "HANDOVER_COMPLETED",
+        `handover-${recovery.recoveryId}`
+      );
     }
     await retraceRepo.saveCase({
       ...caseRecord,

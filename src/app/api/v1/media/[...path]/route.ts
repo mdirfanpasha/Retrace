@@ -3,10 +3,7 @@ import path from "path";
 import { NextResponse, type NextRequest } from "next/server";
 import { authenticateRequest } from "@/lib/server/auth";
 
-export async function GET(
-  req: NextRequest,
-  context: { params: Promise<{ path: string[] }> }
-) {
+export async function GET(req: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path: segments } = await context.params;
   if (!segments || segments.length === 0) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

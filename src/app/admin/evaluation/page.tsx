@@ -3,18 +3,66 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const INTERNAL_SCORECARD = [
-  { criterion: "1. Problem alignment", max: 12, feature: "Unified lost/found intake, multimodal signals, verification & recovery" },
-  { criterion: "2. Functional completeness", max: 15, feature: "All user, staff, and admin workflows + API routes" },
-  { criterion: "3. AI and agent intelligence", max: 12, feature: "6 specialised agents + deterministic matching + Gemini extraction" },
-  { criterion: "4. AI & cloud services", max: 12, feature: "Gemini API, Supabase Auth/Postgres/Storage/Realtime, Cloud Run, Video Intel adapter" },
-  { criterion: "5. Code quality", max: 10, feature: "Strict TypeScript, Zod/Pydantic validation, ESLint/Prettier" },
-  { criterion: "6. Security and privacy", max: 10, feature: "Rules, server token/role checks, magic-byte validation, private clues isolation" },
-  { criterion: "7. Reliability and testing", max: 8, feature: "Vitest, Pytest, Playwright E2E, axe-core accessibility, matching precision/recall" },
-  { criterion: "8. Efficiency", max: 6, feature: "Sharp resizing/thumbs, SHA-256 embedding cache, controlled frame sampling" },
-  { criterion: "9. Accessibility", max: 5, feature: "WCAG 2.2 AA focus rings, skip link, non-color status badges, map list view" },
-  { criterion: "10. UI/UX", max: 5, feature: "Mint, Aqua, Teal & Lavender glassmorphism UI + animated 6-stage pipeline" },
-  { criterion: "11. Explainability", max: 3, feature: "Signal breakdown, supporting evidence, contradiction penalties, agent runs" },
-  { criterion: "12. Documentation & deployment", max: 2, feature: "README, ARCHITECTURE, SECURITY, PRIVACY, API, DEMO, EVALUATION, Dockerfiles" },
+  {
+    criterion: "1. Problem alignment",
+    max: 12,
+    feature: "Unified lost/found intake, multimodal signals, verification & recovery",
+  },
+  {
+    criterion: "2. Functional completeness",
+    max: 15,
+    feature: "All user, staff, and admin workflows + API routes",
+  },
+  {
+    criterion: "3. AI and agent intelligence",
+    max: 12,
+    feature: "6 specialised agents + deterministic matching + Gemini extraction",
+  },
+  {
+    criterion: "4. AI & cloud services",
+    max: 12,
+    feature: "Gemini API, Supabase Auth/Postgres/Storage/Realtime, Cloud Run, Video Intel adapter",
+  },
+  {
+    criterion: "5. Code quality",
+    max: 10,
+    feature: "Strict TypeScript, Zod/Pydantic validation, ESLint/Prettier",
+  },
+  {
+    criterion: "6. Security and privacy",
+    max: 10,
+    feature: "Rules, server token/role checks, magic-byte validation, private clues isolation",
+  },
+  {
+    criterion: "7. Reliability and testing",
+    max: 8,
+    feature: "Vitest, Pytest, Playwright E2E, axe-core accessibility, matching precision/recall",
+  },
+  {
+    criterion: "8. Efficiency",
+    max: 6,
+    feature: "Sharp resizing/thumbs, SHA-256 embedding cache, controlled frame sampling",
+  },
+  {
+    criterion: "9. Accessibility",
+    max: 5,
+    feature: "WCAG 2.2 AA focus rings, skip link, non-color status badges, map list view",
+  },
+  {
+    criterion: "10. UI/UX",
+    max: 5,
+    feature: "Mint, Aqua, Teal & Lavender glassmorphism UI + animated 6-stage pipeline",
+  },
+  {
+    criterion: "11. Explainability",
+    max: 3,
+    feature: "Signal breakdown, supporting evidence, contradiction penalties, agent runs",
+  },
+  {
+    criterion: "12. Documentation & deployment",
+    max: 2,
+    feature: "README, ARCHITECTURE, SECURITY, PRIVACY, API, DEMO, EVALUATION, Dockerfiles",
+  },
 ];
 
 export default function AdminEvaluationPage() {

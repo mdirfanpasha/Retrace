@@ -1,12 +1,7 @@
 import { DEFAULT_MATCHING_WEIGHTS } from "@/lib/constants/categories";
 import { cosineSimilarity } from "@/lib/ai/visual-embedding-provider";
 import { generateCaseId, haversineDistanceMeters } from "@/lib/utils";
-import type {
-  CandidateMatch,
-  FoundReport,
-  LostReport,
-  MatchSignals,
-} from "@/types/domain";
+import type { CandidateMatch, FoundReport, LostReport, MatchSignals } from "@/types/domain";
 
 export interface MatchingWeights {
   imageSimilarity: number;
@@ -127,9 +122,13 @@ export function calculateCandidateMatch(
   if (lostVec && foundVec && lostVec.length > 0 && lostVec.length === foundVec.length) {
     imageSimilarity = Number(cosineSimilarity(lostVec, foundVec).toFixed(3));
     if (imageSimilarity >= 0.78) {
-      supportingEvidence.push(`High visual embedding similarity (${Math.round(imageSimilarity * 100)}%).`);
+      supportingEvidence.push(
+        `High visual embedding similarity (${Math.round(imageSimilarity * 100)}%).`
+      );
     } else if (imageSimilarity < 0.45) {
-      contradictions.push(`Low visual embedding similarity (${Math.round(imageSimilarity * 100)}%).`);
+      contradictions.push(
+        `Low visual embedding similarity (${Math.round(imageSimilarity * 100)}%).`
+      );
     }
   } else {
     degradedVisualMode = true;
@@ -161,7 +160,9 @@ export function calculateCandidateMatch(
       attrScore += 1;
       supportingEvidence.push(`Primary color matches (${lostPrimary}).`);
     } else {
-      contradictions.push(`Primary color conflict: reported ${lostPrimary} vs found ${foundPrimary}.`);
+      contradictions.push(
+        `Primary color conflict: reported ${lostPrimary} vs found ${foundPrimary}.`
+      );
       contradictionPenalty += 22;
     }
   }
@@ -187,13 +188,17 @@ export function calculateCandidateMatch(
       attrScore += 1;
       supportingEvidence.push(`Brand matches (${lost.publicAttributes.brand}).`);
     } else {
-      contradictions.push(`Brand conflict: ${lost.publicAttributes.brand} vs ${found.publicAttributes.brand}.`);
+      contradictions.push(
+        `Brand conflict: ${lost.publicAttributes.brand} vs ${found.publicAttributes.brand}.`
+      );
       contradictionPenalty += 18;
     }
   }
 
   const attributeAgreement = Number(
-    (attrChecks > 0 ? attrScore / attrChecks : lost.category === found.category ? 0.5 : 0).toFixed(3)
+    (attrChecks > 0 ? attrScore / attrChecks : lost.category === found.category ? 0.5 : 0).toFixed(
+      3
+    )
   );
 
   const lostDescTokens = tokenize(
@@ -259,8 +264,13 @@ export function calculateCandidateMatch(
           contradictionPenalty += 22;
         }
       }
-      if (foundAllText.includes(`no ${nounTokens[0]}`) || foundAllText.includes(`without ${nounTokens[0]}`)) {
-        contradictions.push(`Missing reported feature: "${feat}" explicitly absent in found report.`);
+      if (
+        foundAllText.includes(`no ${nounTokens[0]}`) ||
+        foundAllText.includes(`without ${nounTokens[0]}`)
+      ) {
+        contradictions.push(
+          `Missing reported feature: "${feat}" explicitly absent in found report.`
+        );
         contradictionPenalty += 18;
       }
     }
@@ -289,7 +299,9 @@ export function calculateCandidateMatch(
   if (distanceMeters <= 2000) {
     supportingEvidence.push(`Found ${distanceMeters}m from last-known location.`);
   } else if (distanceMeters > 10000) {
-    contradictions.push(`Large spatial gap: ${Math.round(distanceMeters / 1000)} km between reports.`);
+    contradictions.push(
+      `Large spatial gap: ${Math.round(distanceMeters / 1000)} km between reports.`
+    );
     contradictionPenalty += 15;
   }
 
@@ -310,7 +322,9 @@ export function calculateCandidateMatch(
     contradictionPenalty += 25;
   } else if (deltaHours <= 2) {
     timeCompatibility = 1.0;
-    supportingEvidence.push(`Found ${Math.max(0, Math.round(deltaHours * 60))} minutes after last-seen time.`);
+    supportingEvidence.push(
+      `Found ${Math.max(0, Math.round(deltaHours * 60))} minutes after last-seen time.`
+    );
   } else if (deltaHours <= 24) {
     timeCompatibility = 0.85;
     supportingEvidence.push(`Found within ${deltaHours.toFixed(1)} hours of loss.`);
@@ -348,7 +362,10 @@ export function calculateCandidateMatch(
   }
 
   const normalizedBase = activeWeightSum > 0 ? (weightedSum / activeWeightSum) * 100 : 0;
-  const rankingScore = Math.max(0, Math.min(100, Math.round(normalizedBase - contradictionPenalty)));
+  const rankingScore = Math.max(
+    0,
+    Math.min(100, Math.round(normalizedBase - contradictionPenalty))
+  );
 
   let rankingLabel: CandidateMatch["rankingLabel"] = "Weak Candidate";
   let recommendedAction: CandidateMatch["recommendedAction"] = "MONITOR";

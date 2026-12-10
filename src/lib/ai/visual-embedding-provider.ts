@@ -30,7 +30,10 @@ export function cosineSimilarity(a: number[], b: number[]): number {
   }
   const denom = Math.sqrt(normA) * Math.sqrt(normB);
   if (denom === 0) return 0;
-  return Math.max(0, Math.min(1, (dot / denom + 1) / 2 === 0.5 ? dot / denom : Math.max(0, dot / denom)));
+  return Math.max(
+    0,
+    Math.min(1, (dot / denom + 1) / 2 === 0.5 ? dot / denom : Math.max(0, dot / denom))
+  );
 }
 
 /**
@@ -39,7 +42,11 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 export class GoogleMultimodalEmbeddingAdapter implements VisualEmbeddingProvider {
   readonly name = "google-multimodal-embedding";
 
-  async embedImage(imageBuffer: Buffer, mimeType: string, sha256?: string): Promise<EmbeddingResult> {
+  async embedImage(
+    imageBuffer: Buffer,
+    mimeType: string,
+    sha256?: string
+  ): Promise<EmbeddingResult> {
     const apiKey = process.env.GEMINI_API_KEY;
     const model = process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-2";
     const hash = sha256 || crypto.createHash("sha256").update(imageBuffer).digest("hex");
@@ -101,7 +108,11 @@ export class GoogleMultimodalEmbeddingAdapter implements VisualEmbeddingProvider
 export class LocalPixelHistogramEmbeddingAdapter implements VisualEmbeddingProvider {
   readonly name = "local-pixel-spatial-embedding";
 
-  async embedImage(imageBuffer: Buffer, _mimeType: string, sha256?: string): Promise<EmbeddingResult> {
+  async embedImage(
+    imageBuffer: Buffer,
+    _mimeType: string,
+    sha256?: string
+  ): Promise<EmbeddingResult> {
     const hash = sha256 || crypto.createHash("sha256").update(imageBuffer).digest("hex");
     const cached = await retraceRepo.getCachedEmbedding(`local:${hash}`);
     if (cached && cached.embeddingVersion === "v2-local-pixel") {
@@ -178,7 +189,10 @@ export async function generateVisualEmbedding(
     };
   }
 
-  if (process.env.GEMINI_API_KEY && (process.env.VERTEX_AI_EMBEDDINGS_ENABLED === "true" || process.env.GEMINI_EMBEDDING_MODEL)) {
+  if (
+    process.env.GEMINI_API_KEY &&
+    (process.env.VERTEX_AI_EMBEDDINGS_ENABLED === "true" || process.env.GEMINI_EMBEDDING_MODEL)
+  ) {
     try {
       const googleAdapter = new GoogleMultimodalEmbeddingAdapter();
       return await googleAdapter.embedImage(imageBuffer, mimeType, sha256);

@@ -17,15 +17,11 @@ export function getSupabaseAdminClient(): SupabaseClient<Database> | null {
   if (cachedAdminClient) return cachedAdminClient;
 
   const secretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  cachedAdminClient = createClient<Database>(
-    getSupabaseUrl()!,
-    secretKey,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    }
-  );
+  cachedAdminClient = createClient<Database>(getSupabaseUrl()!, secretKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
   return cachedAdminClient;
 }

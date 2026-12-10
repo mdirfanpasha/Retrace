@@ -12,26 +12,20 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient<Datab
   if (!isSupabaseClientConfigured()) return null;
   const cookieStore = await cookies();
 
-  return createServerClient<Database>(
-    getSupabaseUrl()!,
-    getSupabasePublishableKey()!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // Safe to ignore when called inside read-only Server Components
-          }
-        },
+  return createServerClient<Database>(getSupabaseUrl()!, getSupabasePublishableKey()!, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
       },
-    }
-  );
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+        } catch {
+          // Safe to ignore when called inside read-only Server Components
+        }
+      },
+    },
+  });
 }
 
 /**
@@ -42,19 +36,15 @@ export function createSupabaseUserClientForToken(
   accessToken: string
 ): SupabaseClient<Database> | null {
   if (!isSupabaseClientConfigured()) return null;
-  return createClient<Database>(
-    getSupabaseUrl()!,
-    getSupabasePublishableKey()!,
-    {
-      global: {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+  return createClient<Database>(getSupabaseUrl()!, getSupabasePublishableKey()!, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
       },
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    }
-  );
+    },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
 }

@@ -4,21 +4,16 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Lock,
-  Plus,
-  Trash2,
-  UploadCloud,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Lock, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useAuth } from "@/components/providers/auth-provider";
 import { SmartLocationPicker } from "@/components/maps/smart-location-picker";
-import { uploadReportPhotoToSupabaseStorage } from "@/lib/supabase/storage-client";
+import {
+  ReportPhotoUploader,
+  type ReportUploadedPhotoMeta,
+} from "@/components/forms/report-photo-uploader";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,14 +60,8 @@ export default function ReportLostPage() {
   const { user, authMode, getAuthHeaders } = useAuth();
   const [step, setStep] = React.useState(1);
   const [clues, setClues] = React.useState<string[]>([""]);
-  const [uploadMeta, setUploadMeta] = React.useState<{
-    storagePath: string;
-    imageUrl: string;
-    thumbnailUrl: string;
-    sha256: string;
-  } | null>(null);
+  const [uploadMeta, setUploadMeta] = React.useState<ReportUploadedPhotoMeta | null>(null);
   const [uploading, setUploading] = React.useState(false);
-  const [uploadProgress, setUploadProgress] = React.useState(0);
   const [submitting, setSubmitting] = React.useState(false);
   const [createdCaseId, setCreatedCaseId] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -83,7 +72,7 @@ export default function ReportLostPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     trigger,
     getValues,
     formState: { errors },
@@ -112,14 +101,14 @@ export default function ReportLostPage() {
     },
   });
 
-  const lat = watch("latitude");
-  const lng = watch("longitude");
-  const locLabel = watch("locationLabel");
-  const approximate = watch("approximate");
-  const accuracyMeters = watch("accuracyMeters");
-  const locationSource = watch("locationSource");
-  const confirmedByUser = watch("confirmedByUser");
-  const watchedValues = watch();
+  const watchedValues = useWatch({ control });
+  const lat = watchedValues.latitude ?? 0;
+  const lng = watchedValues.longitude ?? 0;
+  const locLabel = watchedValues.locationLabel ?? "";
+  const approximate = watchedValues.approximate ?? false;
+  const accuracyMeters = watchedValues.accuracyMeters ?? null;
+  const locationSource = watchedValues.locationSource;
+  const confirmedByUser = watchedValues.confirmedByUser ?? false;
 
   const currentLocationValue = React.useMemo(
     () =>
@@ -138,52 +127,6 @@ export default function ReportLostPage() {
         : null,
     [lat, lng, locLabel, approximate, accuracyMeters, locationSource, confirmedByUser]
   );
-
-  async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setError(null);
-    setUploading(true);
-    setUploadProgress(0);
-    try {
-      if (authMode === "supabase" && user) {
-        const stored = await uploadReportPhotoToSupabaseStorage(
-          user.uid,
-          file,
-          undefined,
-          (pct) => setUploadProgress(pct)
-        );
-        setUploadMeta({
-          storagePath: stored.storagePath,
-          imageUrl: stored.imageUrl,
-          thumbnailUrl: stored.thumbnailUrl,
-          sha256: stored.sha256,
-        });
-        return;
-      }
-
-      const headers = await getAuthHeaders();
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/v1/uploads/image", {
-        method: "POST",
-        headers,
-        body: fd,
-      });
-      const data = (await res.json()) as {
-        upload?: { storagePath: string; imageUrl: string; thumbnailUrl: string; sha256: string };
-        error?: string;
-      };
-      if (!res.ok || !data.upload) {
-        throw new Error(data.error || "Image upload failed");
-      }
-      setUploadMeta(data.upload);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function goNext() {
     setError(null);
@@ -206,7 +149,9 @@ export default function ReportLostPage() {
       if (!ok) return;
       const cleaned = clues.map((c) => c.trim()).filter((c) => c.length >= 3);
       if (cleaned.length === 0) {
-        setError("Add at least one private ownership clue (min 3 characters) to protect your claim.");
+        setError(
+          "Add at least one private ownership clue (min 3 characters) to protect your claim."
+        );
         return;
       }
     }
@@ -298,8 +243,8 @@ export default function ReportLostPage() {
             </div>
             <h2 className="text-xl font-bold text-[#213D37]">Lost Report Submitted</h2>
             <p className="text-sm text-[#546D67]">
-              Case <span className="font-mono font-semibold text-[#087578]">{createdCaseId}</span> is
-              saved and scanning for candidate matches.
+              Case <span className="font-mono font-semibold text-[#087578]">{createdCaseId}</span>{" "}
+              is saved and scanning for candidate matches.
             </p>
             <div className="flex justify-center gap-3 pt-2">
               <Link href={`/investigations/${createdCaseId}`}>
@@ -318,10 +263,7 @@ export default function ReportLostPage() {
   const summary = getValues();
 
   return (
-    <AppShell
-      title="Report Lost"
-      subtitle="Tell us what went missing in four quick steps."
-    >
+    <AppShell title="Report Lost" subtitle="Tell us what went missing in four quick steps.">
       <form
         onSubmit={(e) => {
           if (step < 4) {
@@ -379,45 +321,21 @@ export default function ReportLostPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <Label htmlFor="photo">Item Photograph (optional · JPEG, PNG, WebP)</Label>
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-[#168B8D]/35 bg-white/60 p-4">
-                  <UploadCloud className="h-5 w-5 text-[#168B8D]" aria-hidden="true" />
-                  <input
-                    id="photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => void handleImageChange(e)}
-                    className="text-xs text-[#546D67] file:mr-3 file:rounded-xl file:border-0 file:bg-[#D4EEEA] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-[#087578]"
-                  />
-                  {uploading && (
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 w-24 overflow-hidden rounded-full bg-[#D4EEEA]">
-                        <div
-                          className="h-full bg-[#168B8D] transition-all"
-                          style={{ width: `${uploadProgress}%` }}
-                        />
-                      </div>
-                      <span className="text-xs font-medium text-[#087578]">
-                        Uploading {uploadProgress > 0 ? `${uploadProgress}%` : "…"}
-                      </span>
-                    </div>
-                  )}
-                  {uploadMeta && (
-                    <div className="flex items-center gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={uploadMeta.thumbnailUrl}
-                        alt="Uploaded lost item thumbnail"
-                        className="h-12 w-12 rounded-xl border border-white object-cover shadow-xs"
-                      />
-                      <span className="text-xs font-medium text-emerald-700">
-                        Photo ready ({uploadMeta.sha256.slice(0, 8)}…)
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <ReportPhotoUploader
+                inputId="photo"
+                label="Item Photograph (optional · JPEG, PNG, WebP)"
+                previewAlt="Uploaded lost item thumbnail"
+                userUid={user?.uid}
+                authMode={authMode}
+                getAuthHeaders={getAuthHeaders}
+                uploadMeta={uploadMeta}
+                onUploaded={(meta) => {
+                  setError(null);
+                  setUploadMeta(meta);
+                }}
+                onError={(msg) => setError(msg)}
+                onUploadingChange={setUploading}
+              />
 
               <div>
                 <Label htmlFor="category">Item Category</Label>
@@ -478,7 +396,10 @@ export default function ReportLostPage() {
                     shouldDirty: true,
                   });
                   setValue("latitude", next.latitude, { shouldValidate: true, shouldDirty: true });
-                  setValue("longitude", next.longitude, { shouldValidate: true, shouldDirty: true });
+                  setValue("longitude", next.longitude, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
                   setValue("approximate", Boolean(next.isApproximate ?? next.approximate), {
                     shouldDirty: true,
                   });
@@ -525,7 +446,11 @@ export default function ReportLostPage() {
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label htmlFor="brand">Brand</Label>
-                  <Input id="brand" placeholder="e.g., NorthTrail or Unknown" {...register("brand")} />
+                  <Input
+                    id="brand"
+                    placeholder="e.g., NorthTrail or Unknown"
+                    {...register("brand")}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="model">Model (optional)</Label>
@@ -533,11 +458,19 @@ export default function ReportLostPage() {
                 </div>
                 <div>
                   <Label htmlFor="primaryColor">Primary Colour</Label>
-                  <Input id="primaryColor" placeholder="e.g., black" {...register("primaryColor")} />
+                  <Input
+                    id="primaryColor"
+                    placeholder="e.g., black"
+                    {...register("primaryColor")}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="secondaryColor">Secondary Colour</Label>
-                  <Input id="secondaryColor" placeholder="e.g., red or None" {...register("secondaryColor")} />
+                  <Input
+                    id="secondaryColor"
+                    placeholder="e.g., red or None"
+                    {...register("secondaryColor")}
+                  />
                 </div>
                 <div>
                   <Label htmlFor="distinctiveFeaturesText">
@@ -650,7 +583,8 @@ export default function ReportLostPage() {
                 </div>
                 <div className="sm:col-span-2 flex flex-wrap gap-2">
                   <Badge variant="cyan">
-                    {clues.filter((c) => c.trim().length >= 3).length} confidential ownership clue(s)
+                    {clues.filter((c) => c.trim().length >= 3).length} confidential ownership
+                    clue(s)
                   </Badge>
                   {uploadMeta && <Badge variant="emerald">Photograph attached</Badge>}
                 </div>

@@ -10,7 +10,10 @@ export async function POST(req: NextRequest) {
 
   const rl = checkRateLimit(`ver-submit:${auth.actor.uid}`, 10, 60_000);
   if (!rl.allowed) {
-    return NextResponse.json({ error: "Verification submission rate limit exceeded." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Verification submission rate limit exceeded." },
+      { status: 429 }
+    );
   }
 
   const body = await req.json();

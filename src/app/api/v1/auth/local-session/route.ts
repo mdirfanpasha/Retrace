@@ -9,7 +9,11 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const rl = checkRateLimit(`local-auth:${req.headers.get("x-forwarded-for") || "local"}`, 30, 60_000);
+  const rl = checkRateLimit(
+    `local-auth:${req.headers.get("x-forwarded-for") || "local"}`,
+    30,
+    60_000
+  );
   if (!rl.allowed) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }

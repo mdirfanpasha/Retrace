@@ -219,7 +219,9 @@ export async function resolveReadableLocation(params: {
   };
 }
 
-export function formatGeolocationErrorMessage(error: { code?: number; message?: string } | null): string {
+export function formatGeolocationErrorMessage(
+  error: { code?: number; message?: string } | null
+): string {
   if (!error) {
     return "Unable to detect your device location. You can select your location directly on the map.";
   }
@@ -231,6 +233,8 @@ export function formatGeolocationErrorMessage(error: { code?: number; message?: 
     case 3: // TIMEOUT
       return "GPS detection timed out after 15 seconds. You can detect again or select your location on the map.";
     default:
-      return error.message || "Unable to detect your location. Please select a location on the map.";
+      return (
+        error.message || "Unable to detect your location. Please select a location on the map."
+      );
   }
 }

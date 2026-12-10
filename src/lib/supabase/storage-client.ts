@@ -87,10 +87,7 @@ export async function validateClientMp4File(file: File): Promise<void> {
     throw new Error("MP4 video must be between 1 byte and 100 MB.");
   }
   const head = await readHeadBytes(file, 12);
-  if (
-    head.length < 12 ||
-    String.fromCharCode(head[4]!, head[5]!, head[6]!, head[7]!) !== "ftyp"
-  ) {
+  if (head.length < 12 || String.fromCharCode(head[4]!, head[5]!, head[6]!, head[7]!) !== "ftyp") {
     throw new Error("File signature is not a valid MP4 container.");
   }
 }

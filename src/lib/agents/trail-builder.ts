@@ -63,7 +63,9 @@ export function buildConsistentObjectTrails(rawSightings: SightingRecord[]): {
     );
     const deltaSeconds = Math.max(
       1,
-      Math.round((new Date(sighting.observedAt).getTime() - new Date(prev.observedAt).getTime()) / 1000)
+      Math.round(
+        (new Date(sighting.observedAt).getTime() - new Date(prev.observedAt).getTime()) / 1000
+      )
     );
     const speed = dist / deltaSeconds;
 

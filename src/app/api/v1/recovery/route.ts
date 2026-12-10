@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
-import { retraceRepo, SupabasePersistenceError } from "@/lib/server/repository";
+import { handleApiError } from "@/lib/server/api-helpers";
+import { retraceRepo } from "@/lib/server/repository";
 
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(req);
@@ -12,9 +13,6 @@ export async function GET(req: NextRequest) {
     const recoveries = isStaff ? all : all.filter((r) => r.verifiedClaimantId === auth.actor.uid);
     return NextResponse.json({ recoveries });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load recovery records." },
-      { status: err instanceof SupabasePersistenceError ? 503 : 500 }
-    );
+    return handleApiError(err, "recovery:GET", "Failed to load recovery records.");
   }
 }

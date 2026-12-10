@@ -35,7 +35,8 @@ export default function AdminInstitutionPage() {
   const currentName = name ?? data?.institution?.name ?? "";
   const currentDescription = description ?? data?.institution?.description ?? "";
   const currentRetention = retentionDays ?? data?.institution?.settings.retentionDays ?? 30;
-  const currentMaxAttempts = maxAttempts ?? data?.institution?.settings.maxVerificationAttempts ?? 3;
+  const currentMaxAttempts =
+    maxAttempts ?? data?.institution?.settings.maxVerificationAttempts ?? 3;
   const currentRequireStaff =
     requireStaff ?? data?.institution?.settings.requireStaffHandoverApproval ?? true;
 

@@ -1,10 +1,5 @@
 export type MapEntityKind =
-  | "lost"
-  | "found"
-  | "camera"
-  | "sighting"
-  | "last_known_sighting"
-  | "recovery";
+  "lost" | "found" | "camera" | "sighting" | "last_known_sighting" | "recovery";
 
 export interface MapMarkerNode {
   id: string;
@@ -44,7 +39,12 @@ export interface MarkerClusterNode {
 
 export const MARKER_STYLE_META: Record<
   MapEntityKind,
-  { label: string; color: string; stroke: string; badgeVariant: "cyan" | "emerald" | "amber" | "violet" | "danger" | "neutral" }
+  {
+    label: string;
+    color: string;
+    stroke: string;
+    badgeVariant: "cyan" | "emerald" | "amber" | "violet" | "danger" | "neutral";
+  }
 > = {
   lost: {
     label: "Lost Item",

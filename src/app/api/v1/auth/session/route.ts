@@ -37,10 +37,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (err) {
     if (err instanceof SupabasePersistenceError) {
-      return NextResponse.json(
-        { error: err.message, code: err.code },
-        { status: err.status }
-      );
+      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to initialize Supabase session." },

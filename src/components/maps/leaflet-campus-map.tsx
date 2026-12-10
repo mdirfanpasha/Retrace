@@ -174,9 +174,8 @@ export default function LeafletCampusMap({
 
   const validMarkers = React.useMemo(
     () =>
-      markers.filter(
-        (m): m is MapMarkerNode & { latitude: number; longitude: number } =>
-          hasValidCoordinates(m.latitude, m.longitude)
+      markers.filter((m): m is MapMarkerNode & { latitude: number; longitude: number } =>
+        hasValidCoordinates(m.latitude, m.longitude)
       ),
     [markers]
   );

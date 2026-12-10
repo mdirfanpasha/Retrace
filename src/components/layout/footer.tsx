@@ -94,7 +94,9 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#168B8D]/15 pt-6 text-xs sm:flex-row">
-          <p>© {new Date().getFullYear()} RETRACE — Lost &amp; Found Visual Intelligence Network.</p>
+          <p>
+            © {new Date().getFullYear()} RETRACE — Lost &amp; Found Visual Intelligence Network.
+          </p>
           <p>No facial recognition. Authorised recordings and human-verified handovers only.</p>
         </div>
       </div>

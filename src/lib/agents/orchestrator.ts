@@ -32,8 +32,16 @@ const VALID_WORKFLOW_TRANSITIONS: Record<WorkflowEventType, WorkflowEventType[]>
   FOUND_REPORT_CREATED: ["INTAKE_COMPLETE"],
   INTAKE_COMPLETE: ["VISUAL_FINGERPRINT_CREATED"],
   VISUAL_FINGERPRINT_CREATED: ["MATCH_SEARCH_STARTED"],
-  MATCH_SEARCH_STARTED: ["POTENTIAL_MATCH_IDENTIFIED", "INVESTIGATION_STARTED", "MATCH_SEARCH_STARTED"],
-  POTENTIAL_MATCH_IDENTIFIED: ["INVESTIGATION_STARTED", "VERIFICATION_REQUIRED", "MATCH_SEARCH_STARTED"],
+  MATCH_SEARCH_STARTED: [
+    "POTENTIAL_MATCH_IDENTIFIED",
+    "INVESTIGATION_STARTED",
+    "MATCH_SEARCH_STARTED",
+  ],
+  POTENTIAL_MATCH_IDENTIFIED: [
+    "INVESTIGATION_STARTED",
+    "VERIFICATION_REQUIRED",
+    "MATCH_SEARCH_STARTED",
+  ],
   INVESTIGATION_STARTED: ["VERIFICATION_REQUIRED", "POTENTIAL_MATCH_IDENTIFIED"],
   VERIFICATION_REQUIRED: ["VERIFICATION_APPROVED", "VERIFICATION_REQUIRED"],
   VERIFICATION_APPROVED: ["RECOVERY_AUTHORIZED"],
@@ -238,7 +246,11 @@ export async function orchestrateLostReportIntake(params: {
 
   // AGENT 3: MATCHING
   const matches = await runMatchingForLostReport(updatedReport, caseRecord);
-  return { caseRecord: (await retraceRepo.getCase(report.caseId)) ?? caseRecord, report: updatedReport, matches };
+  return {
+    caseRecord: (await retraceRepo.getCase(report.caseId)) ?? caseRecord,
+    report: updatedReport,
+    matches,
+  };
 }
 
 /**
@@ -680,7 +692,9 @@ export async function evaluateOwnershipAnswers(params: {
     throw new Error("Forbidden: claimant does not own this verification session.");
   }
   if (session.attempts >= session.maxAttempts) {
-    throw new Error("Maximum verification attempts exceeded. Case escalated to manual staff review.");
+    throw new Error(
+      "Maximum verification attempts exceeded. Case escalated to manual staff review."
+    );
   }
 
   const evidence = await retraceRepo.getPrivateEvidence(session.caseId);
@@ -717,7 +731,8 @@ export async function evaluateOwnershipAnswers(params: {
   if (passRatio >= 0.75) {
     status = "VERIFIED";
   } else if (passRatio >= 0.4) {
-    status = attempts >= session.maxAttempts ? "MANUAL_REVIEW_REQUIRED" : "MORE_INFORMATION_REQUIRED";
+    status =
+      attempts >= session.maxAttempts ? "MANUAL_REVIEW_REQUIRED" : "MORE_INFORMATION_REQUIRED";
   } else if (attempts >= session.maxAttempts) {
     status = "MANUAL_REVIEW_REQUIRED";
   }
@@ -743,8 +758,7 @@ export async function evaluateOwnershipAnswers(params: {
     await retraceRepo.saveCase({
       ...caseRecord,
       status: nextCaseStatus,
-      workflowStage:
-        status === "VERIFIED" ? "VERIFICATION_APPROVED" : caseRecord.workflowStage,
+      workflowStage: status === "VERIFIED" ? "VERIFICATION_APPROVED" : caseRecord.workflowStage,
       recoveryStatus: status === "VERIFIED" ? "STAFF_REVIEW" : "AWAITING_VERIFICATION",
       updatedAt: new Date().toISOString(),
     });

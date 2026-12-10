@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
 import { ensureNovaCampusSeeded } from "@/lib/server/demo-seed";
 import { orchestrateFoundReportIntake, recordAuditEvent } from "@/lib/agents/orchestrator";
+import { handleApiError, parsePaginationLimit, parseValidatedJson } from "@/lib/server/api-helpers";
 import { checkRateLimit } from "@/lib/server/rate-limit";
 import { retraceRepo } from "@/lib/server/repository";
 import { loadStoredReportImageBuffer, processAndStoreReportImage } from "@/lib/server/storage";
@@ -23,23 +24,26 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuth(req);
   if ("response" in auth) return auth.response;
 
-  await ensureNovaCampusSeeded();
-  const limitParam = Number(req.nextUrl.searchParams.get("limit") || "50");
-  const limit = Math.min(100, Math.max(1, Number.isFinite(limitParam) ? limitParam : 50));
+  try {
+    await ensureNovaCampusSeeded();
+    const limit = parsePaginationLimit(req, 50, 100);
 
-  const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
-  const mineOnly = req.nextUrl.searchParams.get("mine") === "true";
-  const reports = await retraceRepo.listFoundReports(
-    limit,
-    mineOnly && !isStaff ? auth.actor.uid : undefined
-  );
+    const isStaff = auth.actor.role === "STAFF" || auth.actor.role === "ADMIN";
+    const mineOnly = req.nextUrl.searchParams.get("mine") === "true";
+    const reports = await retraceRepo.listFoundReports(
+      limit,
+      mineOnly && !isStaff ? auth.actor.uid : undefined
+    );
 
-  const filtered =
-    mineOnly && !isStaff ? reports.filter((r) => r.finderId === auth.actor.uid) : reports;
+    const filtered =
+      mineOnly && !isStaff ? reports.filter((r) => r.finderId === auth.actor.uid) : reports;
 
-  return NextResponse.json({
-    reports: filtered.map((r) => projectFoundReport(r, auth.actor.uid, isStaff)),
-  });
+    return NextResponse.json({
+      reports: filtered.map((r) => projectFoundReport(r, auth.actor.uid, isStaff)),
+    });
+  } catch (err) {
+    return handleApiError(err, "reports:found:GET", "Failed to load found reports.");
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -48,18 +52,15 @@ export async function POST(req: NextRequest) {
 
   const rl = checkRateLimit(`found-create:${auth.actor.uid}`, 15, 60_000);
   if (!rl.allowed) {
-    return NextResponse.json({ error: "Rate limit exceeded for found item submission." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Rate limit exceeded for found item submission." },
+      { status: 429 }
+    );
   }
 
   try {
-    const body = await req.json();
-    const parsed = createFoundReportSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseValidatedJson(req, createFoundReportSchema);
+    if ("response" in parsed) return parsed.response;
 
     const d = parsed.data;
     const now = new Date().toISOString();
@@ -149,9 +150,6 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to create found report." },
-      { status: 500 }
-    );
+    return handleApiError(err, "reports:found:POST", "Failed to create found report.");
   }
 }
