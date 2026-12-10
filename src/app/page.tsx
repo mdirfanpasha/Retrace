@@ -64,7 +64,7 @@ export default function LandingPage() {
                 </Link>
                 <Link href="/demo">
                   <Button variant="outline" size="lg">
-                    Explore RETRACE Demo
+                    Explore Live Demo
                   </Button>
                 </Link>
               </div>

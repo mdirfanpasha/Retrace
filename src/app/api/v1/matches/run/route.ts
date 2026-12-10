@@ -3,6 +3,7 @@ import { requireAuth } from "@/lib/server/auth";
 import { ensureNovaCampusSeeded } from "@/lib/server/demo-seed";
 import { runMatchingForFoundReport, runMatchingForLostReport } from "@/lib/agents/orchestrator";
 import { DEFAULT_MATCHING_WEIGHTS } from "@/lib/constants/categories";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 import { retraceRepo, SupabasePersistenceError } from "@/lib/server/repository";
 import { runMatchSchema } from "@/lib/validation/schemas";
 
@@ -77,6 +78,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(req);
   if ("response" in auth) return auth.response;
+
+  const rl = checkRateLimit(`match-run:${auth.actor.uid}`, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded for matching." }, { status: 429 });
+  }
 
   const body = await req.json();
   const parsed = runMatchSchema.safeParse(body);

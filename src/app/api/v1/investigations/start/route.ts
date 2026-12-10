@@ -1,12 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAuth } from "@/lib/server/auth";
 import { runCameraInvestigationAgent } from "@/lib/agents/orchestrator";
+import { checkRateLimit } from "@/lib/server/rate-limit";
 import { retraceRepo } from "@/lib/server/repository";
 import { startInvestigationSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(req);
   if ("response" in auth) return auth.response;
+
+  const rl = checkRateLimit(`inv-start:${auth.actor.uid}`, 15, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded for camera investigation." },
+      { status: 429 }
+    );
+  }
 
   const body = await req.json();
   const parsed = startInvestigationSchema.safeParse(body);

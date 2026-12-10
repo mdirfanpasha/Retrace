@@ -265,4 +265,55 @@ describe("Multimodal Matching Engine & Contradiction Detection", () => {
     expect(res.rejectedTransitions.length).toBe(1);
     expect(res.trails.length).toBe(2);
   });
+
+  it("covers contradictory brand, distant location, multiple candidate ranking, and no-valid-match scenarios", () => {
+    const lost = makeLost();
+
+    // 3. Same category, contradictory brand
+    const wrongBrand = makeFound({
+      reportId: "FOUND-BRAND",
+      publicAttributes: {
+        ...makeFound().publicAttributes,
+        brand: "AeroPack",
+      },
+    });
+    const brandRes = calculateCandidateMatch(lost, wrongBrand);
+    expect(brandRes.contradictions.some((c) => c.toLowerCase().includes("brand"))).toBe(true);
+    expect(brandRes.rankingScore).toBeLessThan(calculateCandidateMatch(lost, makeFound()).rankingScore);
+
+    // 4. Correct item, distant location (> 20km away)
+    const distant = makeFound({
+      reportId: "FOUND-DISTANT",
+      foundLocation: { label: "Remote Campus", latitude: 37.65, longitude: -122.4, approximate: false },
+      foundTimestamp: "2026-12-10T16:00:00.000Z",
+    });
+    const distantRes = calculateCandidateMatch(lost, distant);
+    expect(distantRes.signals.locationCompatibility).toBeLessThan(0.25);
+
+    // 6. Multiple possible matches ranked cleanly
+    const ranked = [wrongBrand, distant, makeFound()]
+      .map((f) => calculateCandidateMatch(lost, f))
+      .sort((a, b) => b.rankingScore - a.rankingScore);
+    expect(ranked[0]!.foundReportId).toBe("FOUND-T1");
+
+    // 7. No valid match (completely different category & colour)
+    const unrelated = makeFound({
+      reportId: "FOUND-NONE",
+      category: "Watches",
+      description: "Gold analog wristwatch with leather strap",
+      publicAttributes: {
+        itemName: "Gold Watch",
+        brand: "Timex",
+        model: "Classic",
+        primaryColor: "gold",
+        secondaryColor: "brown",
+        distinctiveFeatures: ["leather strap"],
+        accessories: [],
+        contactPreference: "institutional_desk",
+      },
+    });
+    const noMatchRes = calculateCandidateMatch(lost, unrelated);
+    expect(noMatchRes.rankingScore).toBeLessThan(40);
+    expect(["Weak Candidate", "Rejected"]).toContain(noMatchRes.rankingLabel);
+  });
 });

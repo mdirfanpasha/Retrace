@@ -56,6 +56,10 @@ export default function PublicDemoPage() {
     "Insulated blue stainless-steel bottle with a silver carabiner clip."
   );
   const [landmarkIdx, setLandmarkIdx] = React.useState(0);
+  const [demoAnswer, setDemoAnswer] = React.useState("");
+  const [demoRecoveryStep, setDemoRecoveryStep] = React.useState<
+    "unverified" | "verified" | "staff_approved" | "handed_over"
+  >("unverified");
 
   React.useEffect(() => {
     let active = true;
@@ -628,18 +632,81 @@ export default function PublicDemoPage() {
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2 text-base">
                         <PackageCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-                        Recovery &amp; Ownership Verification Preview (Simulated)
+                        Interactive Ownership Verification &amp; Recovery Simulation (DEMO)
                       </CardTitle>
+                      <CardDescription>
+                        Test Agent 5 (Ownership Verification) &amp; Agent 6 (Staff Handover) in this
+                        isolated sandbox. Zero production records are read or modified.
+                      </CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-2 text-xs text-[#546D67]">
-                      <p>
-                        <strong>Case:</strong> {snapshot.recoveryPreview.caseId} ·{" "}
-                        <strong>Verification:</strong> {snapshot.recoveryPreview.verificationStatus} ·{" "}
-                        <strong>Recovery:</strong> {snapshot.recoveryPreview.recoveryStatus}
-                      </p>
-                      <p>
-                        <strong>Collection Desk:</strong> {snapshot.recoveryPreview.collectionLocation}
-                      </p>
+                    <CardContent className="space-y-4 text-xs text-[#546D67]">
+                      <div className="rounded-2xl border border-white bg-[#EAF7F4]/80 p-3.5 space-y-2">
+                        <p className="font-semibold text-[#213D37]">
+                          Simulated Challenge for `CASE-DEMO-001` (Demo Backpack):
+                        </p>
+                        <p>
+                          Question: &ldquo;Describe one small item or sticker kept inside the front
+                          zippered pouch.&rdquo; (Demo hint: try{" "}
+                          <code>yellow smiley sticker</code>)
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <Input
+                            value={demoAnswer}
+                            onChange={(e) => setDemoAnswer(e.target.value)}
+                            placeholder="Enter simulated ownership clue…"
+                            aria-label="Simulated ownership clue answer"
+                            className="max-w-xs"
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => {
+                              const ok =
+                                demoAnswer.toLowerCase().includes("smiley") ||
+                                demoAnswer.toLowerCase().includes("sticker") ||
+                                demoAnswer.trim().length >= 8;
+                              setDemoRecoveryStep(ok ? "verified" : "unverified");
+                            }}
+                          >
+                            Verify Demo Ownership
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white bg-white/85 p-3.5">
+                        <div className="space-y-0.5">
+                          <p>
+                            <strong>Case:</strong> {snapshot.recoveryPreview.caseId} ·{" "}
+                            <strong>State:</strong>{" "}
+                            <span className="font-semibold text-[#087578]">
+                              {demoRecoveryStep.toUpperCase()}
+                            </span>
+                          </p>
+                          <p>
+                            <strong>Collection Desk:</strong>{" "}
+                            {snapshot.recoveryPreview.collectionLocation}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            disabled={demoRecoveryStep !== "verified"}
+                            onClick={() => setDemoRecoveryStep("staff_approved")}
+                          >
+                            Simulate Staff Approval
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={demoRecoveryStep !== "staff_approved"}
+                            onClick={() => setDemoRecoveryStep("handed_over")}
+                          >
+                            Simulate Handover Complete
+                          </Button>
+                        </div>
+                      </div>
                       <p className="text-[#087578] font-medium">{snapshot.recoveryPreview.note}</p>
                     </CardContent>
                   </Card>
